@@ -6,7 +6,7 @@ export function validateFile(file) {
   if (!file) return 'No file selected.';
   const ext = file.name.split('.').pop().toLowerCase();
   if (ext === 'doc') return 'Old .doc files are not supported. Please save it as .docx or PDF.';
-  if (!EXT.includes(ext)) return 'Unsupported file type. Please upload a PDF or DOCX file.';
+  if (!EXT.includes(ext)) return 'Unsupported file type. Please upload a PDF, DOCX or TXT file.';
   if (file.size === 0) return 'This file is empty.';
   if (file.size > MAX_FILE_MB * 1024 * 1024) return `File is too large. The limit is ${MAX_FILE_MB} MB.`;
   return null;

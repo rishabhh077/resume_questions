@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Mic, Wand2, Play, Send, SkipForward, Lightbulb, Timer, ArrowRight, CheckCircle2, AlertCircle, Flag, Shuffle, X } from 'lucide-react';
 import { Button, Card, PageHeader, Badge, EmptyState, Textarea, Alert, ScoreRing, ProgressBar, RichAnswer, Label, cx } from '../components/ui';
 import { useApp, uid } from '../context/AppContext';
@@ -102,7 +102,8 @@ export default function MockInterview() {
   const [seconds, setSeconds] = useState(0);
   const textRef = useRef(null);
 
-  const session = useMemo(() => sessions.find((s) => s.id === sessionId), [sessions, sessionId]);
+  // The requested set may have been deleted (e.g. "Practice again" on an old report): fall back to the newest one.
+  const session = useMemo(() => sessions.find((s) => s.id === sessionId) || sessions[0], [sessions, sessionId]);
   const current = mock?.questions[idx];
 
   useEffect(() => {
@@ -124,9 +125,7 @@ export default function MockInterview() {
           title="Generate questions first"
           description="Mock interviews use your personalized question sets. Create one, then come back to practice."
           action={
-            <Link to="/app/generate">
-              <Button icon={Wand2}>Generate questions</Button>
-            </Link>
+            <Button to="/app/generate" icon={Wand2}>Generate questions</Button>
           }
         />
       </div>
@@ -232,7 +231,7 @@ export default function MockInterview() {
                 <Label htmlFor="sess">Question set</Label>
                 <select
                   id="sess"
-                  value={sessionId}
+                  value={session?.id || ''}
                   onChange={(e) => setSessionId(e.target.value)}
                   className="h-11 w-full rounded-xl border-0 bg-white px-3 text-[15px] text-navy-900 ring-1 ring-navy-200 focus:outline-none focus:ring-2 focus:ring-brand-400"
                 >

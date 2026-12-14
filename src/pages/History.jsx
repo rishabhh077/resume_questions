@@ -65,9 +65,7 @@ export default function History() {
           title="Nothing here yet"
           description="Generate a question set or complete a mock interview and it will show up here."
           action={
-            <Link to="/app/generate">
-              <Button icon={Wand2}>Generate questions</Button>
-            </Link>
+            <Button to="/app/generate" icon={Wand2}>Generate questions</Button>
           }
         />
       ) : (

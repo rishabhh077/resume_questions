@@ -34,6 +34,14 @@ const DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced', 'Expert'];
 const COUNTS = [10, 20, 30, 50];
 
 app.disable('x-powered-by');
+// Behind a reverse proxy or host load balancer (Render, Railway, Nginx...), set
+// TRUST_PROXY to the number of proxies (usually 1) so the rate limiter sees each
+// visitor's real IP instead of the proxy's. Leave unset when exposed directly,
+// otherwise clients could fake their IP with an X-Forwarded-For header.
+if (process.env.TRUST_PROXY) {
+  const v = process.env.TRUST_PROXY;
+  app.set('trust proxy', /^\d+$/.test(v) ? Number(v) : v === 'true' ? true : v);
+}
 app.use(express.json({ limit: '1mb' }));
 
 // ---------- Simple in-memory rate limiter (per IP, per minute) ----------

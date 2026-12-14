@@ -58,6 +58,11 @@ export function findSkills(text) {
   }
   if (found.technical.has('REST APIs')) found.technical.delete('REST');
   if (found.technical.has('Go') && found.technical.has('Golang')) found.technical.delete('Golang');
+  // WCAG is the accessibility standard: list it once, as Accessibility.
+  if (found.technical.has('WCAG')) {
+    found.technical.delete('WCAG');
+    found.technical.add('Accessibility');
+  }
   return { technical: [...found.technical], tools: [...found.tools], soft: [...found.soft] };
 }
 
@@ -251,16 +256,24 @@ export function matchLocal(analysis, jobDescription) {
   const have = new Set([...analysis.technicalSkills, ...analysis.tools, ...analysis.softSkills, ...analysis.strongSkills].map((s) => s.toLowerCase()));
   const matchedSkills = required.filter((s) => have.has(s.toLowerCase()));
   const missingSkills = required.filter((s) => !have.has(s.toLowerCase()));
-  const matchScore = required.length ? Math.round((matchedSkills.length / required.length) * 100) : 50;
+  // No recognizable skills in the job description: there is nothing honest to score.
+  if (!required.length) return null;
+  const matchScore = Math.round((matchedSkills.length / required.length) * 100);
   const recommendations = [
     ...missingSkills.slice(0, 3).map((s) => `Prepare an honest answer about ${s}: related experience you have and how you would ramp up.`),
-    matchedSkills.length ? `Lead with your strongest overlap: ${matchedSkills.slice(0, 3).join(', ')}.` : 'Map each job requirement to a concrete example from your resume.',
+    matchedSkills.length ? `Lead with your strongest overlap: ${listJoin(matchedSkills.slice(0, 3))}.` : 'Map each job requirement to a concrete example from your resume.',
     'Have two quantified stories ready that match the role’s main responsibilities.',
   ];
   return { matchScore, matchedSkills, missingSkills, recommendations };
 }
 
 // ---------------------------------------------------------------- questions
+/** ['a', 'b', 'c'] -> 'a, b and c' */
+export function listJoin(items) {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
 const pick = (arr, i) => (arr.length ? arr[i % arr.length] : undefined);
 
 function context(analysis, job) {
@@ -292,7 +305,7 @@ const T = {
       question: 'Tell me about yourself.',
       resumeReference: 'Summary and career path',
       whyAsked: 'The interviewer wants a two-minute story that connects your background to this role and sets the agenda for the rest of the interview.',
-      sampleAnswer: `I'm a ${c.role}${c.years ? ` with about ${c.years} years of experience` : ''}, currently at ${c.company}. My strongest areas are ${c.skills.slice(0, 3).join(', ')}. Recently, ${did(c.highlights[0].h)}. ${c.prevCompany ? `Before that I worked at ${c.prevCompany}, where I [ADD: one result you're proud of]. ` : ''}I'm now looking for a ${c.target} role where I can [ADD: what you want to do next], which is why this position at ${c.targetCompany} stood out to me.`,
+      sampleAnswer: `I'm a ${c.role}${c.years ? ` with about ${c.years} years of experience` : ''}, currently at ${c.company}. My strongest areas are ${listJoin(c.skills.slice(0, 3))}. Recently, ${did(c.highlights[0].h)}. ${c.prevCompany ? `Before that I worked at ${c.prevCompany}, where I [ADD: one result you're proud of]. ` : ''}I'm now looking for a ${c.target} role where I can [ADD: what you want to do next], which is why this position at ${c.targetCompany} stood out to me.`,
       keyPoints: ['Present → past → future structure', 'One or two quantified highlights', 'A clear link to this specific role', 'Keep it under two minutes'],
       mistakesToAvoid: ['Reciting your resume line by line', 'Starting from childhood or school', 'Ending without saying why you want this role'],
       followUps: ['What are you most proud of in your current role?', 'Why are you looking to move now?'],
@@ -484,7 +497,7 @@ const T = {
         question: `Tell me about ${p.name}. What problem did it solve, and what was your role?`,
         resumeReference: `Project: ${p.name}`,
         whyAsked: 'Projects show initiative and how you think end to end.',
-        sampleAnswer: `${p.name} ${p.description ? `is ${lowerFirst(p.description)}` : 'is [ADD: a one-line description]'}. I built it because [ADD: the problem or motivation]. I was responsible for [ADD: your scope]${p.tech.length ? ` and used ${p.tech.slice(0, 4).join(', ')}` : ''}. The outcome was [ADD: users, results or what you learned].`,
+        sampleAnswer: `${p.name} ${p.description ? `is ${lowerFirst(p.description)}` : 'is [ADD: a one-line description]'}. I built it because [ADD: the problem or motivation]. I was responsible for [ADD: your scope]${p.tech.length ? ` and used ${listJoin(p.tech.slice(0, 4))}` : ''}. The outcome was [ADD: users, results or what you learned].`,
         keyPoints: ['The problem first', 'Your exact role', 'Tech choices and why', 'Outcome or learning'],
         mistakesToAvoid: ['Listing technologies without reasons', 'No result or reflection'],
         followUps: ['What would you change if you rebuilt it?', 'How did you test it?'],
@@ -826,7 +839,11 @@ export function regenerateLocal({ analysis, job, question, existing = [] }) {
 const STOP = new Set('the a an and or but of to in on for with at by from is are was were be been it this that you your i me my we our they their as what how why when which who do did does can could would should will about tell time describe walk through give example'.split(' '));
 const words = (s) => (s.toLowerCase().match(/[a-z0-9+#.]+/g) || []).filter((w) => w.length > 2 && !STOP.has(w));
 
+// Categories whose answers are a story about a past situation, where STAR fits.
+const NOT_STORY = new Set(['Personal Introduction', 'HR Interview', 'Technical', 'Tricky Questions']);
+
 export function evaluateLocal({ question, answer }) {
+  const story = !NOT_STORY.has(question.category);
   const text = answer.trim();
   const wc = (text.match(/\S+/g) || []).length;
   const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 3);
@@ -857,14 +874,17 @@ export function evaluateLocal({ question, answer }) {
   const clarity = clamp((avgLen > 35 ? 5 : avgLen < 6 ? 5 : 8) - fillers * 0.7 + (transitions > 1 ? 1.5 : 0) * lengthFactor + (lengthFactor - 1) * 4);
   const relevance = clamp((3 + overlapRatio * 7) * lengthFactor + (numbers > 0 ? 0.5 : 0));
   const confidence = clamp((6 + ownership * 1.2 - hedges * 1.2 + (numbers > 0 ? 1 : 0)) * lengthFactor);
-  const structure = clamp((2 + starSignals * 1.8 + (transitions > 1 ? 1 : 0)) * lengthFactor);
+  const structure = story
+    ? clamp((2 + starSignals * 1.8 + (transitions > 1 ? 1 : 0)) * lengthFactor)
+    : clamp((4 + Math.min(transitions, 3) * 1.5 + (sentences.length >= 3 ? 1.5 : 0)) * lengthFactor);
   const score = clamp(relevance * 0.35 + structure * 0.25 + clarity * 0.2 + confidence * 0.2);
 
   const strengths = [];
   const improvements = [];
   if (numbers > 0) strengths.push('You used concrete numbers, which makes your impact believable.');
   if (ownership > 0) strengths.push('Strong ownership language ("I led", "I built") shows what you personally did.');
-  if (starSignals >= 3) strengths.push('Clear story structure: situation, actions and result are all present.');
+  if (story && starSignals >= 3) strengths.push('Clear story structure: situation, actions and result are all present.');
+  if (!story && structure >= 7) strengths.push('Well organized: your answer has a clear beginning, middle and end.');
   if (overlapRatio > 0.5) strengths.push('You stayed on topic and addressed what was asked.');
   if (wc >= 60 && wc <= 280) strengths.push('Good length: detailed without rambling.');
   if (!strengths.length) strengths.push('You attempted the question; now build it into a fuller story.');
@@ -872,7 +892,8 @@ export function evaluateLocal({ question, answer }) {
   if (wc < 40) improvements.push('Your answer is too short. Aim for 90–180 words with a specific example.');
   if (wc > 280) improvements.push('Trim your answer; aim for under two minutes when spoken.');
   if (!numbers) improvements.push('Add a measurable result (time saved, % improvement, users affected).');
-  if (starSignals < 3) improvements.push('Use STAR: set the situation, your task, the actions you took, and the result.');
+  if (story && starSignals < 3) improvements.push('Use STAR: set the situation, your task, the actions you took, and the result.');
+  if (!story && structure < 6) improvements.push('Give your answer a clear shape: a direct opening line, two or three supporting points, and a short close.');
   if (hedges > 1) improvements.push('Reduce hedging words like "I think", "maybe" and "probably".');
   if (fillers > 1) improvements.push('Cut filler words such as "basically" and "you know".');
   if (overlapRatio < 0.35) improvements.push('Connect your answer more directly to the question asked.');
@@ -885,7 +906,9 @@ export function evaluateLocal({ question, answer }) {
       ? 'Solid foundation, but it needs more specifics and a clearer result to stand out.'
       : score >= 4
       ? 'The core idea is there, but the answer lacks structure and evidence. Build it around one concrete example.'
-      : 'This answer needs significant work. Use a specific example and the STAR structure.';
+      : story
+      ? 'This answer needs significant work. Use a specific example and the STAR structure.'
+      : 'This answer needs significant work. Open with a direct answer, then back it up with one specific example.';
 
   return {
     score,
@@ -908,20 +931,26 @@ export function reportLocal({ results }) {
   const best = [...results].sort((a, b) => b.evaluation.score - a.evaluation.score)[0];
   const worst = [...results].sort((a, b) => a.evaluation.score - b.evaluation.score)[0];
   const label = { clarity: 'clarity', relevance: 'staying relevant', confidence: 'confident delivery', structure: 'answer structure' };
+  const n = results.length;
+  const several = n > 1;
+  const top = sorted[0];
+  const low = sorted[sorted.length - 1];
   return {
-    overallSummary: `You averaged ${avg.toFixed(1)}/10 across ${results.length} questions. Your strongest dimension was ${label[sorted[0][0]]}, and the biggest opportunity is ${label[sorted[sorted.length - 1][0]]}.`,
+    overallSummary: `You averaged ${avg.toFixed(1)}/10 across ${n} ${several ? 'questions' : 'question'}. Your strongest dimension was ${label[top[0]]}, and the biggest opportunity is ${label[low[0]]}.`,
     strengths: [
-      `Best answer: "${best?.question}" (${best?.evaluation.score}/10).`,
-      `Strongest dimension: ${label[sorted[0][0]]} (${sorted[0][1].toFixed(1)}/10).`,
+      ...(several && best.evaluation.score >= 5 ? [`Best answer: "${best.question}" (${best.evaluation.score}/10).`] : []),
+      `Strongest dimension: ${label[top[0]]} (${top[1].toFixed(1)}/10).`,
     ],
     focusAreas: [
-      `Improve ${label[sorted[sorted.length - 1][0]]} (${sorted[sorted.length - 1][1].toFixed(1)}/10).`,
-      `Revisit: "${worst?.question}" (${worst?.evaluation.score}/10).`,
+      `Improve ${label[low[0]]} (${low[1].toFixed(1)}/10).`,
+      `Revisit: "${worst.question}" (${worst.evaluation.score}/10).`,
     ],
     nextSteps: [
-      'Rewrite your two lowest-scoring answers using the suggested improved answers, filling in every [ADD: ...] with your real details.',
+      `Rewrite ${several ? 'your two lowest-scoring answers' : 'your answer'} using the suggested improved ${several ? 'answers' : 'answer'}, filling in every [ADD: ...] with your real details.`,
       'Practice saying your answers out loud and time them: 60–120 seconds each.',
-      'Run another mock interview at a higher difficulty level.',
+      avg >= 7
+        ? 'Run another mock interview at a higher difficulty level.'
+        : 'Run another mock interview at the same level and aim to beat this score.',
     ],
   };
 }

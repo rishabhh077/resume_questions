@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Download, RotateCcw, Trophy, Target, ListTodo, SearchX, ChevronDown, Clock } from 'lucide-react';
 import { Button, Card, PageHeader, Badge, EmptyState, ScoreRing, cx } from '../components/ui';
 import { EvaluationView } from './MockInterview';
@@ -58,7 +58,7 @@ export default function MockReport() {
   const mock = state.mocks.find((m) => m.id === id);
 
   if (!mock) {
-    return <EmptyState icon={SearchX} title="Report not found" action={<Link to="/app/history"><Button variant="secondary">View history</Button></Link>} />;
+    return <EmptyState icon={SearchX} title="Report not found" action={<Button to="/app/history" variant="secondary">View history</Button>} />;
   }
 
   const dims = ['clarity', 'relevance', 'confidence', 'structure'].map((d) => ({

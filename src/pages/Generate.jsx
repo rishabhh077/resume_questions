@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Wand2, FileUp, Target, Building2, CheckCircle2, Loader2, Gauge, ListOrdered, LayoutGrid } from 'lucide-react';
 import { Button, Card, PageHeader, Input, Textarea, Label, Chip, EmptyState, Alert, Badge, ProgressBar, cx } from '../components/ui';
 import { useApp, uid } from '../context/AppContext';
-import { CATEGORIES, DIFFICULTIES, COUNTS } from '../lib/constants';
+import { CATEGORIES, DIFFICULTIES, COUNTS, STATIC_DEMO } from '../lib/constants';
 import { api } from '../lib/api';
 
 const STEPS = ['Reading your resume profile', 'Matching against the job', 'Drafting resume-specific questions', 'Writing personalized answers', 'Adding follow-ups and tips'];
@@ -70,9 +70,7 @@ export default function Generate() {
           title="Upload your resume first"
           description="Questions are built from the details in your resume, so we need to analyze it before generating."
           action={
-            <Link to="/app/upload">
-              <Button icon={FileUp}>Upload resume</Button>
-            </Link>
+            <Button to="/app/upload" icon={FileUp}>Upload resume</Button>
           }
         />
       </div>
@@ -276,7 +274,7 @@ export default function Generate() {
               <Button size="lg" className="mt-5 w-full" onClick={generate} loading={loading} icon={Wand2}>
                 Generate Interview Questions
               </Button>
-              <p className="mt-3 text-center text-xs text-navy-400">{aiActive ? 'Powered by Claude' : 'Demo mode: template-based questions. Add an API key for full AI.'}</p>
+              <p className="mt-3 text-center text-xs text-navy-400">{aiActive ? 'Powered by Claude' : STATIC_DEMO ? 'Demo mode: template-based questions.' : 'Demo mode: template-based questions. Add an API key for full AI.'}</p>
             </Card>
             {state.match && (
               <Card className="p-5">

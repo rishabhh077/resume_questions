@@ -23,6 +23,8 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /resume_questions/
+          # GitHub Pages only serves static files: there is no API server.
+          VITE_DEMO_ONLY: 'true'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

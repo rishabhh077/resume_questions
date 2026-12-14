@@ -2,11 +2,14 @@
 // user picked demo mode) it falls back to the local demo engine.
 
 import { analyzeLocal, matchLocal, generateLocal, regenerateLocal, evaluateLocal, reportLocal } from './demoEngine';
+import { STATIC_DEMO } from './constants';
 
 let healthCache = null;
 
 export async function getHealth(force = false) {
   if (healthCache && !force) return healthCache;
+  // Static hosting has no backend: don't request one (it would only 404).
+  if (STATIC_DEMO) return (healthCache = { serverUp: false, aiEnabled: false, model: null });
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);

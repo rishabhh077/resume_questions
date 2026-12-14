@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Loader2, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -19,20 +20,30 @@ const SIZES = {
   icon: 'h-9 w-9 rounded-lg justify-center',
 };
 
-export function Button({ variant = 'primary', size = 'md', loading, icon: Icon, children, className, disabled, ...props }) {
-  return (
-    <button
-      className={cx(
-        'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap',
-        VARIANTS[variant],
-        SIZES[size],
-        className
-      )}
-      disabled={disabled || loading}
-      {...props}
-    >
+/** A button, or a link styled as one when `to` is given (never a button inside a link). */
+export function Button({ variant = 'primary', size = 'md', loading, icon: Icon, children, className, disabled, to, ...props }) {
+  const cls = cx(
+    'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap',
+    VARIANTS[variant],
+    SIZES[size],
+    className
+  );
+  const content = (
+    <>
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : Icon ? <Icon className="h-4 w-4 shrink-0" /> : null}
       {children}
+    </>
+  );
+  if (to) {
+    return (
+      <Link to={to} className={cls} {...props}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button className={cls} disabled={disabled || loading} {...props}>
+      {content}
     </button>
   );
 }

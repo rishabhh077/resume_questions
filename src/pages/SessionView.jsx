@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Download, Mic, Trash2, ArrowLeft, Target, CheckCircle2, XCircle, Lightbulb, SearchX, Sparkles, FlaskConical, Wand2 } from 'lucide-react';
 import { Button, Card, PageHeader, Badge, EmptyState, ProgressBar } from '../components/ui';
 import QuestionCard from '../components/QuestionCard';
@@ -55,6 +55,7 @@ export function MatchPanel({ match }) {
 export default function SessionView() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { state, dispatch, toast } = useApp();
   const [filters, setFilters] = useState(emptyFilters);
   const [regenId, setRegenId] = useState(null);
@@ -69,9 +70,7 @@ export default function SessionView() {
         title="Session not found"
         description="It may have been deleted."
         action={
-          <Link to="/app/history">
-            <Button variant="secondary">View history</Button>
-          </Link>
+          <Button to="/app/history" variant="secondary">View history</Button>
         }
       />
     );
@@ -123,7 +122,8 @@ export default function SessionView() {
 
   return (
     <div className="animate-fade-up">
-      <button onClick={() => navigate(-1)} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-navy-500 hover:text-navy-800">
+      {/* location.key is 'default' when this page was opened directly, so there is no in-app page to go back to. */}
+      <button onClick={() => (location.key === 'default' ? navigate('/app/history') : navigate(-1))} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-navy-500 hover:text-navy-800">
         <ArrowLeft className="h-4 w-4" /> Back
       </button>
       <PageHeader
@@ -163,11 +163,9 @@ export default function SessionView() {
           </div>
           <ProgressBar value={(practiced / session.questions.length) * 100} />
         </div>
-        <Link to="/app/generate">
-          <Button variant="soft" icon={Wand2} size="sm">
+        <Button to="/app/generate" variant="soft" icon={Wand2} size="sm">
             New set
           </Button>
-        </Link>
       </Card>
 
       {session.match && <MatchPanel match={session.match} />}

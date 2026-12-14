@@ -53,7 +53,7 @@ function Onboarding() {
   const steps = [
     ['Upload your resume', 'PDF, DOCX or pasted text', FileUp, '/app/upload'],
     ['Generate questions', 'Pick role, categories and difficulty', Wand2, '/app/generate'],
-    ['Practice with AI', 'Mock interview with scoring', Mic, '/app/mock'],
+    ['Practice and improve', 'Mock interview with scoring', Mic, '/app/mock'],
   ];
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8">
@@ -79,9 +79,7 @@ function Onboarding() {
           ))}
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link to="/app/upload">
-            <Button icon={FileUp}>Upload resume</Button>
-          </Link>
+          <Button to="/app/upload" icon={FileUp}>Upload resume</Button>
           <Button variant="secondary" onClick={() => loadDemo()} icon={Sparkles}>
             Try with sample data
           </Button>
@@ -137,14 +135,10 @@ export default function Dashboard() {
         </div>
         {analysis && (
           <div className="flex gap-2">
-            <Link to="/app/mock">
-              <Button variant="secondary" icon={Mic}>
+            <Button to="/app/mock" variant="secondary" icon={Mic}>
                 Practice
               </Button>
-            </Link>
-            <Link to="/app/generate">
-              <Button icon={Wand2}>Generate questions</Button>
-            </Link>
+            <Button to="/app/generate" icon={Wand2}>Generate questions</Button>
           </div>
         )}
       </div>

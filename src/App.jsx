@@ -13,10 +13,24 @@ import MockReport from './pages/MockReport';
 import Settings from './pages/Settings';
 import { Toasts } from './components/ui';
 
+const TITLES = [
+  [/^\/app\/dashboard/, 'Dashboard'],
+  [/^\/app\/upload/, 'Upload resume'],
+  [/^\/app\/generate/, 'Generate questions'],
+  [/^\/app\/sessions\//, 'Question set'],
+  [/^\/app\/mock\/./, 'Mock interview report'],
+  [/^\/app\/mock/, 'Mock interview'],
+  [/^\/app\/saved/, 'Saved questions'],
+  [/^\/app\/history/, 'Interview history'],
+  [/^\/app\/settings/, 'Settings'],
+];
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    const page = TITLES.find(([re]) => re.test(pathname))?.[1];
+    document.title = page ? `${page} · InterviewPrep AI` : 'InterviewPrep AI';
   }, [pathname]);
   return null;
 }

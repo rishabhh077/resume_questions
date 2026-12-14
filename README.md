@@ -49,6 +49,8 @@ npm start       # serves dist/ and the API on http://localhost:8787
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | The model used for every AI task. |
 | `PORT` | `8787` | API server port. |
 | `RATE_LIMIT_PER_MIN` | `30` | Requests allowed per IP per minute. |
+| `TRUST_PROXY` | none | Number of reverse proxies in front of the server (usually `1` on a hosting platform). Needed for per-visitor rate limiting behind a proxy. |
+| `VITE_DEMO_ONLY` | none | Build-time. Set to `true` for static hosting with no API server (GitHub Pages): the app never calls the API and always uses demo mode. |
 
 ## Project structure
 

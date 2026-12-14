@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Sparkles, FlaskConical, RefreshCw, Download, Upload, Trash2, Database, SlidersHorizontal, Cpu, CheckCircle2, XCircle } from 'lucide-react';
 import { Button, Card, PageHeader, Chip, Alert, Label, cx } from '../components/ui';
 import { useApp } from '../context/AppContext';
-import { CATEGORIES, DIFFICULTIES, COUNTS } from '../lib/constants';
+import { CATEGORIES, DIFFICULTIES, COUNTS, STATIC_DEMO } from '../lib/constants';
 import { useLoadDemo } from '../lib/demoLoader';
 
 function Section({ icon: Icon, title, description, children }) {
@@ -49,8 +49,11 @@ export default function Settings() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `interviewprep-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    // Revoking right away can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('Backup downloaded');
   };
 
@@ -86,6 +89,14 @@ export default function Settings() {
     <div className="animate-fade-up space-y-6">
       <PageHeader title="Settings" description="Control how questions are generated and manage your data." />
 
+      {STATIC_DEMO ? (
+        <Section icon={Cpu} title="AI engine">
+          <Alert tone="info" title="This hosted version runs in demo mode">
+            It has no server, so questions are template-based and answers get rule-based scoring, all inside your browser. Nothing you enter is uploaded. To use Claude for
+            AI-generated questions and feedback, run the project yourself with an API key (see the README).
+          </Alert>
+        </Section>
+      ) : (
       <Section icon={Cpu} title="AI engine" description="Claude generates and evaluates when the server has an API key. Demo mode works offline with template-based questions and rule-based scoring.">
         <div className="grid gap-3 sm:grid-cols-2">
           {[
@@ -124,6 +135,7 @@ export default function Settings() {
           </div>
         )}
       </Section>
+      )}
 
       <Section icon={SlidersHorizontal} title="Generation defaults" description="Pre-selected options on the Generate page.">
         <div className="space-y-5">

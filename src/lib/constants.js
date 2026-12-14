@@ -40,3 +40,7 @@ export const COUNTS = [10, 20, 30, 50];
 export const DEFAULT_CATEGORIES = ['Personal Introduction', 'Technical', 'Resume-Based', 'Project-Based', 'Behavioral', 'Tricky Questions'];
 
 export const MAX_FILE_MB = 5;
+
+// Set at build time for static hosting (e.g. GitHub Pages), where there is no
+// backend: the app skips the server entirely and always runs the demo engine.
+export const STATIC_DEMO = import.meta.env.VITE_DEMO_ONLY === 'true';

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Bookmark, Download, SearchX, Wand2 } from 'lucide-react';
 import { Button, PageHeader, EmptyState } from '../components/ui';
 import QuestionCard from '../components/QuestionCard';
@@ -38,9 +37,9 @@ export default function Saved() {
           title="No saved questions yet"
           description="Tap the bookmark icon on any question to save it here for quick review before your interview."
           action={
-            <Link to={state.sessions[0] ? `/app/sessions/${state.sessions[0].id}` : '/app/generate'}>
-              <Button icon={Wand2}>{state.sessions[0] ? 'Browse your questions' : 'Generate questions'}</Button>
-            </Link>
+            <Button to={state.sessions[0] ? `/app/sessions/${state.sessions[0].id}` : '/app/generate'} icon={Wand2}>
+              {state.sessions[0] ? 'Browse your questions' : 'Generate questions'}
+            </Button>
           }
         />
       ) : (

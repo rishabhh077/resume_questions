@@ -12,7 +12,7 @@ import { MAX_FILE_MB } from '../lib/constants';
 const fmtSize = (b) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 export default function UploadResume() {
-  const { state, dispatch, toast } = useApp();
+  const { state, dispatch, toast, aiActive } = useApp();
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const [tab, setTab] = useState(state.resume?.source === 'paste' ? 'paste' : 'upload');
@@ -137,7 +137,11 @@ export default function UploadResume() {
               onClick={() => !busy && inputRef.current?.click()}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+              onKeyDown={(e) => {
+                if (busy || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault();
+                inputRef.current?.click();
+              }}
               className={cx(
                 'relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all',
                 dragging ? 'border-brand-400 bg-brand-50/70 scale-[1.01]' : 'border-navy-200 bg-white hover:border-brand-300 hover:bg-brand-50/30',
@@ -156,7 +160,7 @@ export default function UploadResume() {
               </div>
               <div className="font-display text-lg font-semibold text-navy-900">{status === 'reading' ? 'Reading your resume…' : dragging ? 'Drop it here' : 'Drag & drop your resume'}</div>
               <p className="mt-1 text-sm text-navy-500">
-                or <span className="font-medium text-brand-600">browse files</span> · PDF or DOCX, up to {MAX_FILE_MB} MB
+                or <span className="font-medium text-brand-600">browse files</span> · PDF, DOCX or TXT, up to {MAX_FILE_MB} MB
               </p>
             </div>
           ) : (
@@ -193,7 +197,7 @@ export default function UploadResume() {
                 <div className="flex items-center gap-1.5 text-xs text-navy-500">
                   {status === 'analyzing' ? (
                     <>
-                      <Loader2 className="h-3 w-3 animate-spin text-brand-500" /> Analyzing with {state.settings.mode === 'demo' ? 'demo engine' : 'AI'}…
+                      <Loader2 className="h-3 w-3 animate-spin text-brand-500" /> Analyzing with {aiActive ? 'AI' : 'demo engine'}…
                     </>
                   ) : state.analysis ? (
                     <>
@@ -246,7 +250,9 @@ export default function UploadResume() {
                 'Use a text-based PDF or DOCX (not a scanned image).',
                 'Include measurable results: they become great questions.',
                 'List projects with the tech you used.',
-                'Your resume stays in your browser; it is only sent to the AI for analysis.',
+                aiActive
+                  ? 'Your resume is saved only in your browser. With AI on, its text is sent to the server to analyze it and write questions, and is not stored there.'
+                  : 'Your resume is read and analyzed in your browser and saved only there.',
               ].map((t) => (
                 <li key={t} className="flex gap-2.5">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
