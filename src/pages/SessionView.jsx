@@ -175,7 +175,7 @@ export default function SessionView() {
       {filtered.length === 0 ? (
         <EmptyState icon={SearchX} title="No questions match your filters" action={<Button variant="secondary" onClick={() => setFilters(emptyFilters)}>Clear filters</Button>} />
       ) : (
-        <div className="space-y-3">
+        <div className="cascade space-y-3">
           {filtered.map((q) => (
             <QuestionCard
               key={q.id}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { Wand2, FileUp, Target, Building2, CheckCircle2, Loader2, Gauge, ListOrdered, LayoutGrid } from 'lucide-react';
 import { Button, Card, PageHeader, Input, Textarea, Label, Chip, EmptyState, Alert, Badge, ProgressBar, cx } from '../components/ui';
 import { useApp, uid } from '../context/AppContext';
@@ -18,11 +19,6 @@ function deliveriesFrom(analysis, jobTitle) {
   return picked.map(([source, line]) => ({
     source,
     line: line.length > 60 ? `${line.slice(0, 58).trimEnd()}…` : line,
-    verdicts: [
-      ['Pitching', 'Your resume', 'green'],
-      ['Impact', jobTitle ? 'Matched to role' : 'Noted', 'gold'],
-      ['Wickets', 'Question set', 'red'],
-    ],
   }));
 }
 
@@ -34,7 +30,8 @@ function GeneratingOverlay({ count, ai, analysis, jobTitle }) {
     const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), per);
     return () => clearInterval(t);
   }, [count, ai]);
-  return (
+  // Portaled to <body> so page entrance animations (which leave a transform) cannot trap it inside the content column.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="status" aria-live="polite">
       <div className="w-full max-w-3xl animate-cut-in overflow-hidden rounded-lg bg-panel shadow-lift ring-1 ring-navy-200">
         <div className="flex items-stretch border-b border-navy-100">
@@ -69,7 +66,8 @@ function GeneratingOverlay({ count, ai, analysis, jobTitle }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

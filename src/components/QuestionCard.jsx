@@ -74,7 +74,7 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
     <article
       className={cx(
         'group rounded-lg bg-panel ring-1 transition-all duration-200',
-        open ? 'shadow-lift ring-brand-200' : 'shadow-card ring-navy-100 hover:ring-navy-200',
+        open ? 'shadow-lift ring-brand-200' : 'shadow-card ring-navy-100 hover:-translate-y-0.5 hover:shadow-lift hover:ring-navy-200',
         regenerating && 'opacity-60'
       )}
     >

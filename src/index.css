@@ -109,7 +109,7 @@
   }
 }
 .route-enter {
-  animation: route-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: route-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
 }
 @keyframes route-enter {
   0% {
@@ -172,6 +172,90 @@
   }
 }
 
+/* Hero caption: each new delivery's text slides in under the pitch. */
+.caption-in {
+  animation: caption-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Scroll reveal. Content is visible by default; JS only hides it once it knows it can reveal it. */
+.reveal {
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-shown='false'] {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(6px);
+}
+
+/* App pages: the blocks of each page arrive in sequence after the route wipe. */
+.route-enter > * > * {
+  animation: rise-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.route-enter > * > *:nth-child(1) { animation-delay: 0.1s; }
+.route-enter > * > *:nth-child(2) { animation-delay: 0.16s; }
+.route-enter > * > *:nth-child(3) { animation-delay: 0.22s; }
+.route-enter > * > *:nth-child(4) { animation-delay: 0.28s; }
+.route-enter > * > *:nth-child(5) { animation-delay: 0.34s; }
+.route-enter > * > *:nth-child(6) { animation-delay: 0.4s; }
+.route-enter > * > *:nth-child(n + 7) { animation-delay: 0.46s; }
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lists inside a page (question cards, history rows) cascade in. */
+.cascade > * {
+  animation: rise-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: 0.62s;
+}
+.cascade > *:nth-child(1) { animation-delay: 0.200s; }
+.cascade > *:nth-child(2) { animation-delay: 0.245s; }
+.cascade > *:nth-child(3) { animation-delay: 0.290s; }
+.cascade > *:nth-child(4) { animation-delay: 0.335s; }
+.cascade > *:nth-child(5) { animation-delay: 0.380s; }
+.cascade > *:nth-child(6) { animation-delay: 0.425s; }
+.cascade > *:nth-child(7) { animation-delay: 0.470s; }
+.cascade > *:nth-child(8) { animation-delay: 0.515s; }
+.cascade > *:nth-child(9) { animation-delay: 0.560s; }
+.cascade > *:nth-child(10) { animation-delay: 0.605s; }
+
+/* Primary action: a light sweep crosses it on hover. */
+.sweep {
+  position: relative;
+  overflow: hidden;
+}
+.sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.sweep:hover::after {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(120%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .route-wipe {
     display: none;
@@ -190,6 +274,13 @@
   .pulse-ring,
   .scan-sweep {
     animation: none;
+  }
+  .reveal[data-shown='false'] {
+    transform: none;
+    filter: none;
+  }
+  .sweep::after {
+    display: none;
   }
   *,
   *::before,

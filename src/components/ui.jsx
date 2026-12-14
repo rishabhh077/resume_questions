@@ -1,4 +1,4 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, CheckCircle2, AlertTriangle, Info, PencilLine } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -7,16 +7,16 @@ const cx = (...c) => c.filter(Boolean).join(' ');
 export { cx };
 
 const VARIANTS = {
-  primary: 'bg-gold text-ink shadow-glow hover:bg-[#ffc61a] active:translate-y-px',
-  secondary: 'bg-panel text-navy-900 ring-1 ring-navy-200 hover:bg-lift hover:ring-navy-300',
+  primary: 'sweep bg-gold text-ink hover:-translate-y-px hover:bg-[#ffc61a] hover:shadow-glow active:translate-y-0 active:scale-[0.98]',
+  secondary: 'bg-panel text-navy-900 ring-1 ring-navy-200 hover:-translate-y-px hover:bg-lift hover:ring-navy-300 active:translate-y-0 active:scale-[0.98]',
   ghost: 'text-navy-600 hover:bg-navy-100/70 hover:text-navy-900',
   danger: 'bg-panel text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50',
   soft: 'bg-brand-50 text-brand-700 ring-1 ring-brand-100 hover:bg-brand-100',
 };
 const SIZES = {
-  sm: 'h-8 px-3 text-sm gap-1.5 rounded-md',
-  md: 'h-10 px-4 text-sm gap-2 rounded-md',
-  lg: 'h-12 px-6 text-[15px] gap-2 rounded-md',
+  sm: 'h-8 px-3 text-sm gap-1.5 rounded-sm',
+  md: 'h-10 px-4 text-sm gap-2 rounded-sm',
+  lg: 'h-12 px-6 text-[15px] gap-2 rounded-sm',
   icon: 'h-9 w-9 rounded-md justify-center',
 };
 
@@ -125,11 +125,70 @@ export function EmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-/** Broadcast progress strip: a gold fill on a dark track, cut at the leading edge. */
-export function ProgressBar({ value, className }) {
-  const v = Math.max(0, Math.min(100, value || 0));
+/** Reveals its content as it scrolls into view. Visible by default if observers are unavailable. */
+export function Reveal({ as: Tag = 'div', delay = 0, className, children, ...props }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.92) return; // already on screen: never hide it
+    setShown(false);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className={cx('h-2 w-full overflow-hidden rounded-sm bg-navy-100', className)} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100}>
+    <Tag ref={ref} data-shown={shown} className={cx('reveal', className)} style={{ '--reveal-delay': `${delay}ms` }} {...props}>
+      {children}
+    </Tag>
+  );
+}
+
+/** Counts a number up from zero when it first renders. Non-numeric values render as given. */
+export function CountUp({ value, duration = 900, suffix = '' }) {
+  const target = Number(value);
+  const [n, setN] = useState(Number.isFinite(target) ? 0 : value);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return setN(value);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return setN(target);
+    let raf;
+    const start = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - start) / duration);
+      setN(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, value, duration]);
+  return (
+    <>
+      {n}
+      {suffix}
+    </>
+  );
+}
+
+/** Broadcast progress strip: a gold fill on a dark track, filling in from zero on first render. */
+export function ProgressBar({ value, className }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const v = mounted ? Math.max(0, Math.min(100, value || 0)) : 0;
+  return (
+    <div className={cx('h-2 w-full overflow-hidden rounded-sm bg-navy-100', className)} role="progressbar" aria-valuenow={Math.round(Math.max(0, Math.min(100, value || 0)))} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full bg-gold transition-[width] duration-700 ease-out" style={{ width: `${v}%`, clipPath: v > 0 && v < 100 ? 'polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%)' : undefined }} />
     </div>
   );

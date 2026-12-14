@@ -69,7 +69,7 @@ export default function History() {
           }
         />
       ) : (
-        <Card className="divide-y divide-navy-100">
+        <Card className="cascade divide-y divide-navy-100">
           {rows.map((r) => (
             <div key={r.id} className="flex items-center gap-3 p-4 sm:gap-4">
               <Link to={r.to} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">

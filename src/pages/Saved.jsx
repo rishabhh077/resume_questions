@@ -48,7 +48,7 @@ export default function Saved() {
           {filtered.length === 0 ? (
             <EmptyState icon={SearchX} title="No saved questions match your filters" action={<Button variant="secondary" onClick={() => setFilters(emptyFilters)}>Clear filters</Button>} />
           ) : (
-            <div className="space-y-3">
+            <div className="cascade space-y-3">
               {filtered.map((q) => (
                 <QuestionCard key={q.id} q={q} sessionId={q._session.id} context={q._session.jobTitle} />
               ))}

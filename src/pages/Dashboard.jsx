@@ -16,7 +16,7 @@ import {
   ChevronRight,
   CheckCircle2,
 } from 'lucide-react';
-import { Button, Card, Badge, ProgressBar, cx } from '../components/ui';
+import { Button, Card, Badge, ProgressBar, CountUp, cx } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { CATEGORIES } from '../lib/constants';
 import { useLoadDemo } from '../lib/demoLoader';
@@ -26,7 +26,7 @@ function Scoreboard({ cells }) {
   return (
     <div className="overflow-hidden rounded-lg bg-panel ring-1 ring-navy-100 shadow-card">
       <div className="grid grid-cols-2 lg:grid-cols-4">
-        {cells.map(({ label, value, sub, accent }, i) => (
+        {cells.map(({ label, value, sub, accent, suffix }, i) => (
           <div
             key={label}
             className={cx(
@@ -40,7 +40,7 @@ function Scoreboard({ cells }) {
             <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: accent }} />
             <div className="caps text-xs font-bold text-navy-500">{label}</div>
             <div className="mt-1 font-display text-4xl font-extrabold leading-none text-navy-900" style={{ fontStretch: '70%' }}>
-              {value}
+              <CountUp value={value} suffix={suffix} />
             </div>
             {sub && <div className="mt-1.5 text-xs text-navy-400">{sub}</div>}
           </div>
@@ -160,7 +160,7 @@ export default function Dashboard() {
       <Scoreboard
         cells={[
           { label: 'Questions', value: allQ.length, sub: `${sessions.length} question set${sessions.length === 1 ? '' : 's'}`, accent: '#f5b700' },
-          { label: 'Practiced', value: `${progress}%`, sub: `${practiced} of ${allQ.length} questions`, accent: '#3fa34d' },
+          { label: 'Practiced', value: progress, suffix: '%', sub: `${practiced} of ${allQ.length} questions`, accent: '#3fa34d' },
           { label: 'Mock interviews', value: doneMocks.length, sub: avgMock != null ? `Average ${avgMock.toFixed(1)}/10` : 'None yet', accent: '#5aa9ff' },
           { label: 'Saved', value: saved, sub: 'Bookmarked for review', accent: '#e23b3b' },
         ]}
@@ -314,7 +314,7 @@ export default function Dashboard() {
           Recent interview sessions
         </CardTitle>
         {recent.length ? (
-          <ul className="-mx-2 divide-y divide-navy-100">
+          <ul className="cascade -mx-2 divide-y divide-navy-100">
             {recent.map((r) => (
               <li key={r.id}>
                 <Link to={r.to} className="flex items-center gap-3 rounded-md px-2 py-3 transition hover:bg-navy-50">
