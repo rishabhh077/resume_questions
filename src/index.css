@@ -7,38 +7,203 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    color-scheme: dark;
+    scrollbar-color: #2b3b6c #0a1430;
   }
   body {
-    @apply bg-white font-sans text-navy-900;
+    @apply bg-stadium font-sans text-navy-900;
+    caret-color: #f5b700;
+    font-variant-numeric: tabular-nums;
   }
   ::selection {
-    @apply bg-brand-100 text-brand-900;
+    background: #f5b700;
+    color: #0a1430;
+  }
+  :focus-visible {
+    outline: 2px solid #f5b700;
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a1430;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b3b6c;
+    border: 2px solid #0a1430;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #5d6c98;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #7b88ae;
+  }
+  select option {
+    background: #101c40;
+    color: #f5f7fb;
+  }
+}
+
+@layer components {
+  /* Broadcast display voice: Archivo pulled condensed and heavy. */
+  .font-display {
+    font-stretch: 78%;
+    letter-spacing: -0.01em;
+  }
+  .caps {
+    font-stretch: 72%;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  /* The slanted cut of a broadcast graphics panel. Four vertices, nothing more. */
+  .cut {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+  .cut-r {
+    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  }
+  .cut-l {
+    clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+  }
+  /* Floodlit pitch-night ground: faint crease lines, light pooled from above. */
+  .floodlit {
+    background-color: #0a1430;
+    background-image: radial-gradient(90% 60% at 50% -10%, rgba(120, 150, 255, 0.14), transparent 70%),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 56px;
   }
 }
 
 @layer utilities {
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-navy-200;
-  }
   .text-balance {
     text-wrap: balance;
   }
-  .bg-grid {
-    background-image: linear-gradient(to right, rgba(15, 23, 46, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 46, 0.045) 1px, transparent 1px);
-    background-size: 44px 44px;
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* Route change: a broadcast wipe. A dark band with a gold leading edge sweeps across. */
+.route-wipe {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 46vw;
+  z-index: 70;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(10, 20, 48, 0.92) 55%, rgba(10, 20, 48, 0.92) 86%, #f5b700 86%, #f5b700 90%, transparent 90%);
+  transform: translateX(-100%);
+  animation: route-wipe 0.6s cubic-bezier(0.6, 0, 0.25, 1) forwards;
+}
+@keyframes route-wipe {
+  to {
+    transform: translateX(calc(100vw + 10%));
+  }
+}
+.route-enter {
+  animation: route-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+@keyframes route-enter {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 0 30%);
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/* Ball tracking: the path draws, the ball rides it. */
+.track-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: track-draw var(--track-dur, 1.6s) cubic-bezier(0.45, 0, 0.2, 1) var(--track-delay, 0s) forwards;
+}
+@keyframes track-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.track-ball {
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+  animation: track-ride var(--track-dur, 1.6s) cubic-bezier(0.45, 0, 0.2, 1) var(--track-delay, 0s) forwards;
+}
+@keyframes track-ride {
+  to {
+    offset-distance: 100%;
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+.scan-sweep {
+  animation: scan-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes scan-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .route-wipe {
+    display: none;
+  }
+  .route-enter {
+    animation: fade-only 0.2s ease-out both;
+  }
+  .track-path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .track-ball {
+    animation: none;
+    offset-distance: 100%;
+  }
+  .pulse-ring,
+  .scan-sweep {
+    animation: none;
+  }
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation-duration: 0.2s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+  }
+}
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

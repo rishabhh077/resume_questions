@@ -21,7 +21,7 @@ import { useApp } from '../context/AppContext';
 function Section({ icon: Icon, title, tone = 'text-navy-400', children }) {
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-navy-500">
+      <div className="mb-2 flex items-center gap-2 caps text-xs font-extrabold text-navy-500">
         <Icon className={cx('h-3.5 w-3.5', tone)} />
         {title}
       </div>
@@ -73,7 +73,7 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
   return (
     <article
       className={cx(
-        'group rounded-2xl bg-white ring-1 transition-all duration-200',
+        'group rounded-lg bg-panel ring-1 transition-all duration-200',
         open ? 'shadow-lift ring-brand-200' : 'shadow-card ring-navy-100 hover:ring-navy-200',
         regenerating && 'opacity-60'
       )}
@@ -86,7 +86,7 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen((o) => !o))}
         className="flex cursor-pointer gap-4 p-4 sm:p-5"
       >
-        <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-50 font-display text-sm font-bold text-navy-400 ring-1 ring-navy-100 sm:flex">
+        <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy-50 font-display text-sm font-bold text-navy-400 ring-1 ring-navy-100 sm:flex">
           {index != null ? index + 1 : <CatIcon className="h-4 w-4" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -135,8 +135,8 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
         <div className="animate-fade-up border-t border-navy-100 px-4 pb-5 pt-5 sm:px-5 sm:pl-[76px]">
           <div className="space-y-6">
             {q.whyAsked && (
-              <div className="rounded-xl bg-brand-soft p-4 ring-1 ring-brand-100">
-                <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-700">
+              <div className="rounded-md bg-brand-soft p-4 ring-1 ring-brand-100">
+                <div className="mb-1 flex items-center gap-2 caps text-xs font-extrabold text-brand-700">
                   <Lightbulb className="h-3.5 w-3.5" /> Why interviewers ask this
                 </div>
                 <p className="text-sm leading-relaxed text-navy-700">{q.whyAsked}</p>
@@ -200,7 +200,7 @@ function ActionBtn({ icon: Icon, children, onClick, active, spinning, disabled }
       disabled={disabled}
       className={cx(
         'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium ring-1 transition disabled:opacity-60',
-        active ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-white text-navy-600 ring-navy-200 hover:bg-navy-50'
+        active ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-navy-50 text-navy-600 ring-navy-200 hover:bg-navy-50'
       )}
     >
       <Icon className={cx('h-3.5 w-3.5', spinning && 'animate-spin')} />

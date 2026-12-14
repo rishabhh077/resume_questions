@@ -48,12 +48,12 @@ export default function History() {
   return (
     <div className="animate-fade-up">
       <PageHeader title="Interview history" description="Every question set you generated and every mock interview you completed." />
-      <div className="mb-4 inline-flex rounded-xl bg-white p-1 ring-1 ring-navy-100">
+      <div className="mb-4 inline-flex rounded-md bg-navy-50 p-1 ring-1 ring-navy-100">
         {TABS.map(([id, label]) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={cx('rounded-lg px-3.5 py-1.5 text-sm font-medium transition', tab === id ? 'bg-navy-900 text-white' : 'text-navy-500 hover:text-navy-800')}
+            className={cx('rounded-lg px-3.5 py-1.5 text-sm font-medium transition', tab === id ? 'bg-crease text-ink' : 'text-navy-500 hover:text-navy-800')}
           >
             {label}
           </button>
@@ -73,7 +73,7 @@ export default function History() {
           {rows.map((r) => (
             <div key={r.id} className="flex items-center gap-3 p-4 sm:gap-4">
               <Link to={r.to} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                <div className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', r.type === 'mock' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600')}>
+                <div className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-md', r.type === 'mock' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600')}>
                   {r.type === 'mock' ? <Mic className="h-[18px] w-[18px]" /> : <Target className="h-[18px] w-[18px]" />}
                 </div>
                 <div className="min-w-0 flex-1">

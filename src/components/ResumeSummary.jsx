@@ -23,11 +23,11 @@ export default function ResumeSummary({ analysis, source }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="font-display text-xl font-bold text-navy-900">{a.name || 'Your resume'}</h2>
-              {a.seniority && <Badge className="bg-white text-brand-700 ring-brand-200">{a.seniority}</Badge>}
+              {a.seniority && <Badge className="bg-navy-50 text-brand-700 ring-brand-200">{a.seniority}</Badge>}
             </div>
             {a.headline && <p className="mt-0.5 text-sm font-medium text-navy-500">{a.headline}</p>}
           </div>
-          <Badge className={source === 'ai' ? 'bg-white text-emerald-700 ring-emerald-200' : 'bg-white text-amber-700 ring-amber-200'} icon={source === 'ai' ? Sparkles : FlaskConical}>
+          <Badge className={source === 'ai' ? 'bg-navy-50 text-emerald-700 ring-emerald-200' : 'bg-navy-50 text-amber-700 ring-amber-200'} icon={source === 'ai' ? Sparkles : FlaskConical}>
             {source === 'ai' ? 'Analyzed by Claude' : 'Demo analysis'}
           </Badge>
         </div>
@@ -120,7 +120,7 @@ export default function ResumeSummary({ analysis, source }) {
             <Block icon={Eye} title="What interviewers will notice">
               <ul className="grid gap-2 sm:grid-cols-2">
                 {a.careerObservations.map((o, i) => (
-                  <li key={i} className="rounded-xl bg-navy-50 px-3 py-2 text-sm text-navy-700 ring-1 ring-navy-100">
+                  <li key={i} className="rounded-md bg-navy-50 px-3 py-2 text-sm text-navy-700 ring-1 ring-navy-100">
                     {o}
                   </li>
                 ))}

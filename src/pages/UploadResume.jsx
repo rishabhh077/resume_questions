@@ -111,8 +111,8 @@ export default function UploadResume() {
                   key={id}
                   onClick={() => setTab(id)}
                   className={cx(
-                    'flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition',
-                    tab === id ? 'bg-navy-900 text-white shadow' : 'text-navy-500 hover:bg-navy-50'
+                    'flex items-center justify-center gap-2 rounded-md py-2.5 text-sm font-medium transition',
+                    tab === id ? 'bg-crease text-ink' : 'text-navy-500 hover:bg-navy-50'
                   )}
                 >
                   <Icon className="h-4 w-4" /> {label}
@@ -143,8 +143,8 @@ export default function UploadResume() {
                 inputRef.current?.click();
               }}
               className={cx(
-                'relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all',
-                dragging ? 'border-brand-400 bg-brand-50/70 scale-[1.01]' : 'border-navy-200 bg-white hover:border-brand-300 hover:bg-brand-50/30',
+                'relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-14 text-center transition-all',
+                dragging ? 'border-brand-400 bg-brand-50/70 scale-[1.01]' : 'border-navy-200 bg-navy-50 hover:border-brand-300 hover:bg-brand-50/30',
                 busy && 'pointer-events-none'
               )}
             >
@@ -155,7 +155,7 @@ export default function UploadResume() {
                 className="hidden"
                 onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
               />
-              <div className={cx('mb-4 flex h-14 w-14 items-center justify-center rounded-2xl', dragging ? 'bg-brand-gradient text-white shadow-glow' : 'bg-brand-soft text-brand-600 ring-1 ring-brand-100')}>
+              <div className={cx('mb-4 flex h-14 w-14 items-center justify-center rounded-lg', dragging ? 'bg-gold text-ink shadow-glow' : 'bg-brand-soft text-brand-600 ring-1 ring-brand-100')}>
                 {status === 'reading' ? <Loader2 className="h-6 w-6 animate-spin" /> : <UploadCloud className="h-6 w-6" />}
               </div>
               <div className="font-display text-lg font-semibold text-navy-900">{status === 'reading' ? 'Reading your resume…' : dragging ? 'Drop it here' : 'Drag & drop your resume'}</div>
@@ -189,7 +189,7 @@ export default function UploadResume() {
 
           {r && (
             <Card className="flex items-center gap-3 p-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 ring-1 ring-navy-100">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-navy-50 ring-1 ring-navy-100">
                 <FileText className="h-5 w-5 text-navy-500" />
               </div>
               <div className="min-w-0 flex-1">

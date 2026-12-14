@@ -1,42 +1,74 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Wand2, FileUp, Target, Building2, CheckCircle2, Loader2, Gauge, ListOrdered, LayoutGrid } from 'lucide-react';
 import { Button, Card, PageHeader, Input, Textarea, Label, Chip, EmptyState, Alert, Badge, ProgressBar, cx } from '../components/ui';
 import { useApp, uid } from '../context/AppContext';
 import { CATEGORIES, DIFFICULTIES, COUNTS, STATIC_DEMO } from '../lib/constants';
 import { api } from '../lib/api';
+import HawkEye from '../components/HawkEye';
 
 const STEPS = ['Reading your resume profile', 'Matching against the job', 'Drafting resume-specific questions', 'Writing personalized answers', 'Adding follow-ups and tips'];
 
-function GeneratingOverlay({ count, ai }) {
+// Lines the review "bowls" while questions are written: the candidate's own resume lines.
+function deliveriesFrom(analysis, jobTitle) {
+  const lines = [];
+  for (const e of analysis?.experience || []) for (const h of (e.highlights || []).slice(0, 2)) lines.push([e.company, h]);
+  for (const p of analysis?.projects || []) lines.push([p.name, p.description]);
+  const picked = (lines.length ? lines : [['Your resume', 'Reading your skills and experience']]).slice(0, 4);
+  return picked.map(([source, line]) => ({
+    source,
+    line: line.length > 60 ? `${line.slice(0, 58).trimEnd()}…` : line,
+    verdicts: [
+      ['Pitching', 'Your resume', 'green'],
+      ['Impact', jobTitle ? 'Matched to role' : 'Noted', 'gold'],
+      ['Wickets', 'Question set', 'red'],
+    ],
+  }));
+}
+
+function GeneratingOverlay({ count, ai, analysis, jobTitle }) {
   const [step, setStep] = useState(0);
+  const deliveries = useMemo(() => deliveriesFrom(analysis, jobTitle), [analysis, jobTitle]);
   useEffect(() => {
-    const per = ai ? Math.max(2500, count * 500) : 300;
+    const per = ai ? Math.max(2500, count * 500) : 420;
     const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), per);
     return () => clearInterval(t);
   }, [count, ai]);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/30 p-4 backdrop-blur-sm">
-      <Card className="w-full max-w-md animate-fade-up p-7 shadow-lift">
-        <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-gradient shadow-glow">
-            <Wand2 className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <div className="font-display font-semibold text-navy-900">Generating {count} questions</div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="status" aria-live="polite">
+      <div className="w-full max-w-3xl animate-cut-in overflow-hidden rounded-lg bg-panel shadow-lift ring-1 ring-navy-200">
+        <div className="flex items-stretch border-b border-navy-100">
+          <span className="caps flex items-center gap-2 bg-ball px-3 text-xs font-extrabold text-white">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Review
+          </span>
+          <div className="flex flex-1 items-center justify-between gap-3 px-4 py-3">
+            <div className="caps font-display text-lg font-extrabold text-navy-900">Generating {count} questions</div>
             <div className="text-xs text-navy-500">{ai ? (count > 10 ? 'This can take up to a minute' : 'Usually 15–30 seconds') : 'Demo mode'}</div>
           </div>
         </div>
-        <ProgressBar value={((step + 1) / STEPS.length) * 92} className="mb-5" />
-        <ul className="space-y-2.5">
-          {STEPS.map((s, i) => (
-            <li key={s} className={cx('flex items-center gap-2.5 text-sm transition', i <= step ? 'text-navy-800' : 'text-navy-300')}>
-              {i < step ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : i === step ? <Loader2 className="h-4 w-4 animate-spin text-brand-500" /> : <span className="h-4 w-4 rounded-full border-2 border-navy-200" />}
-              {s}
-            </li>
-          ))}
-        </ul>
-      </Card>
+        <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] sm:p-6">
+          <HawkEye deliveries={deliveries} compact className="-mx-1" label="Tracking your resume lines" />
+          <div className="flex flex-col justify-center">
+            <ProgressBar value={((step + 1) / STEPS.length) * 92} className="mb-5" />
+            <ol className="space-y-3">
+              {STEPS.map((s, i) => (
+                <li key={s} className={cx('flex items-center gap-3 text-sm font-semibold transition-colors duration-300', i <= step ? 'text-navy-800' : 'text-navy-400')}>
+                  <span
+                    className={cx(
+                      'caps flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-[11px] font-extrabold',
+                      i < step ? 'bg-pitch text-white' : i === step ? 'bg-gold text-ink' : 'bg-navy-100 text-navy-500'
+                    )}
+                  >
+                    {i < step ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}
+                  </span>
+                  {s}
+                  {i === step && <Loader2 className="ml-auto h-4 w-4 animate-spin text-gold" />}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -122,7 +154,7 @@ export default function Generate() {
 
   return (
     <div className="animate-fade-up">
-      {loading && <GeneratingOverlay count={count} ai={aiActive} />}
+      {loading && <GeneratingOverlay count={count} ai={aiActive} analysis={state.analysis} jobTitle={job.title} />}
       <PageHeader
         eyebrow="Step 2"
         title="Generate interview questions"
@@ -209,8 +241,8 @@ export default function Generate() {
                     onClick={() => setDifficulty(d.name)}
                     aria-pressed={difficulty === d.name}
                     className={cx(
-                      'rounded-xl p-3 text-left ring-1 transition',
-                      difficulty === d.name ? 'bg-brand-50 ring-2 ring-brand-400' : 'bg-white ring-navy-200 hover:ring-navy-300'
+                      'rounded-md p-3 text-left ring-1 transition',
+                      difficulty === d.name ? 'bg-brand-50 ring-2 ring-brand-400' : 'bg-navy-50 ring-navy-200 hover:ring-navy-300'
                     )}
                   >
                     <div className="flex items-center gap-2 text-sm font-semibold text-navy-900">
@@ -234,8 +266,8 @@ export default function Generate() {
                     onClick={() => setCount(n)}
                     aria-pressed={count === n}
                     className={cx(
-                      'h-14 rounded-xl font-display text-lg font-bold ring-1 transition',
-                      count === n ? 'bg-navy-900 text-white ring-navy-900' : 'bg-white text-navy-700 ring-navy-200 hover:ring-navy-300'
+                      'h-14 rounded-md font-display text-lg font-bold ring-1 transition',
+                      count === n ? 'bg-crease text-ink ring-crease' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
                     )}
                   >
                     {n}

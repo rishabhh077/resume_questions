@@ -21,7 +21,7 @@ export function MatchPanel({ match }) {
         </div>
         <div className="grid gap-5 p-5 sm:grid-cols-3">
           <div>
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-emerald-700">
               <CheckCircle2 className="h-3.5 w-3.5" /> Matched
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -29,7 +29,7 @@ export function MatchPanel({ match }) {
             </div>
           </div>
           <div>
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-rose-700">
+            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-rose-700">
               <XCircle className="h-3.5 w-3.5" /> Missing
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -37,7 +37,7 @@ export function MatchPanel({ match }) {
             </div>
           </div>
           <div>
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-brand-700">
+            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-brand-700">
               <Lightbulb className="h-3.5 w-3.5" /> Prepare
             </div>
             <ul className="space-y-1.5 text-sm text-navy-600">

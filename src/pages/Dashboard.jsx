@@ -21,26 +21,40 @@ import { useApp } from '../context/AppContext';
 import { CATEGORIES } from '../lib/constants';
 import { useLoadDemo } from '../lib/demoLoader';
 
-function StatTile({ icon: Icon, label, value, sub, tone = 'text-brand-600 bg-brand-50' }) {
+/** The scorecard: one broadcast strip, not four floating tiles. */
+function Scoreboard({ cells }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-start justify-between">
-        <div className="text-sm font-medium text-navy-500">{label}</div>
-        <div className={cx('flex h-9 w-9 items-center justify-center rounded-xl', tone)}>
-          <Icon className="h-[18px] w-[18px]" />
-        </div>
+    <div className="overflow-hidden rounded-lg bg-panel ring-1 ring-navy-100 shadow-card">
+      <div className="grid grid-cols-2 lg:grid-cols-4">
+        {cells.map(({ label, value, sub, accent }, i) => (
+          <div
+            key={label}
+            className={cx(
+              'relative px-5 py-4 animate-stamp',
+              i % 2 === 1 && 'border-l border-navy-100',
+              i >= 2 && 'border-t border-navy-100 lg:border-t-0',
+              i === 2 && 'lg:border-l'
+            )}
+            style={{ animationDelay: `${i * 70}ms` }}
+          >
+            <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: accent }} />
+            <div className="caps text-xs font-bold text-navy-500">{label}</div>
+            <div className="mt-1 font-display text-4xl font-extrabold leading-none text-navy-900" style={{ fontStretch: '70%' }}>
+              {value}
+            </div>
+            {sub && <div className="mt-1.5 text-xs text-navy-400">{sub}</div>}
+          </div>
+        ))}
       </div>
-      <div className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900">{value}</div>
-      {sub && <div className="mt-1 text-xs text-navy-400">{sub}</div>}
-    </Card>
+    </div>
   );
 }
 
 function CardTitle({ icon: Icon, children, action }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-2">
-      <h2 className="flex items-center gap-2 font-display font-semibold text-navy-900">
-        <Icon className="h-4 w-4 text-brand-500" />
+      <h2 className="caps flex items-center gap-2 font-display text-lg font-extrabold text-navy-900">
+        <Icon className="h-4 w-4 text-gold" />
         {children}
       </h2>
       {action}
@@ -57,21 +71,17 @@ function Onboarding() {
   ];
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8">
-      <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand-200/40 blur-3xl" />
       <div className="relative">
-        <Badge className="bg-brand-50 text-brand-700 ring-brand-200" icon={Sparkles}>
-          Get started
-        </Badge>
-        <h2 className="mt-3 font-display text-2xl font-bold text-navy-900">Let’s get you interview-ready</h2>
+        <h2 className="caps font-display text-3xl font-extrabold text-navy-900">Let’s get you interview-ready</h2>
         <p className="mt-1.5 max-w-xl text-navy-500">Three steps from resume to confident answers. Or explore everything instantly with sample data.</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {steps.map(([t, d, Icon, to], i) => (
-            <Link key={t} to={to} className="group rounded-xl bg-white p-4 ring-1 ring-navy-100 transition hover:shadow-card hover:ring-brand-200">
+            <Link key={t} to={to} className="group rounded-md bg-navy-50 p-4 ring-1 ring-navy-100 transition hover:shadow-card hover:ring-brand-200">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand-600 ring-1 ring-brand-100">
                   <Icon className="h-4 w-4" />
                 </div>
-                <span className="font-display text-sm font-bold text-navy-200">0{i + 1}</span>
+                <span className="caps flex h-6 w-6 items-center justify-center rounded-sm bg-gold font-display text-sm font-extrabold text-ink">{i + 1}</span>
               </div>
               <div className="font-semibold text-navy-900">{t}</div>
               <div className="text-sm text-navy-500">{d}</div>
@@ -129,9 +139,11 @@ export default function Dashboard() {
     <div className="animate-fade-up space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-600">Dashboard</div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-[28px]">{firstName ? `Welcome back, ${firstName}` : 'Welcome to InterviewPrep AI'}</h1>
-          <p className="mt-1 text-navy-500">{analysis ? 'Here’s where your interview preparation stands.' : 'Turn your resume into your interview superpower.'}</p>
+          <div className="flex items-stretch gap-3">
+            <span aria-hidden className="w-2 shrink-0 -skew-x-12 bg-gold" />
+            <h1 className="caps font-display text-3xl font-extrabold leading-none text-navy-900 sm:text-[40px]">{firstName ? `Welcome back, ${firstName}` : 'Welcome to InterviewPrep AI'}</h1>
+          </div>
+          <p className="mt-3 pl-[22px] text-navy-500">{analysis ? 'Here’s where your interview preparation stands.' : 'Turn your resume into your interview superpower.'}</p>
         </div>
         {analysis && (
           <div className="flex gap-2">
@@ -145,12 +157,14 @@ export default function Dashboard() {
 
       {!analysis && <Onboarding />}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatTile icon={ListChecks} label="Questions generated" value={allQ.length} sub={`${sessions.length} question set${sessions.length === 1 ? '' : 's'}`} />
-        <StatTile icon={CheckCircle2} label="Practiced" value={`${progress}%`} sub={`${practiced} of ${allQ.length} questions`} tone="text-emerald-600 bg-emerald-50" />
-        <StatTile icon={Mic} label="Mock interviews" value={doneMocks.length} sub={avgMock != null ? `Average ${avgMock.toFixed(1)}/10` : 'None yet'} tone="text-sky-600 bg-sky-50" />
-        <StatTile icon={Bookmark} label="Saved questions" value={saved} sub="Bookmarked for review" tone="text-amber-600 bg-amber-50" />
-      </div>
+      <Scoreboard
+        cells={[
+          { label: 'Questions', value: allQ.length, sub: `${sessions.length} question set${sessions.length === 1 ? '' : 's'}`, accent: '#f5b700' },
+          { label: 'Practiced', value: `${progress}%`, sub: `${practiced} of ${allQ.length} questions`, accent: '#3fa34d' },
+          { label: 'Mock interviews', value: doneMocks.length, sub: avgMock != null ? `Average ${avgMock.toFixed(1)}/10` : 'None yet', accent: '#5aa9ff' },
+          { label: 'Saved', value: saved, sub: 'Bookmarked for review', accent: '#e23b3b' },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5 sm:p-6 lg:col-span-2">
@@ -209,7 +223,7 @@ export default function Dashboard() {
                   ['Roles', analysis.experience?.length || 0],
                   ['Projects', analysis.projects?.length || 0],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-navy-50 py-2 ring-1 ring-navy-100">
+                  <div key={k} className="rounded-md bg-navy-50 py-2 ring-1 ring-navy-100">
                     <div className="font-display text-lg font-bold text-navy-900">{v}</div>
                     <div className="text-[11px] text-navy-400">{k}</div>
                   </div>
@@ -303,7 +317,7 @@ export default function Dashboard() {
           <ul className="-mx-2 divide-y divide-navy-100">
             {recent.map((r) => (
               <li key={r.id}>
-                <Link to={r.to} className="flex items-center gap-3 rounded-xl px-2 py-3 transition hover:bg-navy-50">
+                <Link to={r.to} className="flex items-center gap-3 rounded-md px-2 py-3 transition hover:bg-navy-50">
                   <div className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', r.type === 'mock' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600')}>
                     {r.type === 'mock' ? <Mic className="h-4 w-4" /> : <Target className="h-4 w-4" />}
                   </div>

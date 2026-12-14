@@ -1,67 +1,71 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Play,
-  FileUp,
-  ScanSearch,
-  Wand2,
-  Mic,
-  Target,
-  MessagesSquare,
-  ShieldCheck,
-  FileDown,
-  Bookmark,
-  BarChart3,
-  ChevronDown,
-  CheckCircle2,
-  Sparkles,
-  Zap,
-  Clock,
-  Brain,
-  FileText,
-  Star,
-  Menu,
-  X,
-} from 'lucide-react';
-import { Button, Logo, Badge, RichAnswer, cx } from '../components/ui';
+import { ArrowRight, Play, ChevronDown, FileText, Menu, X, Eye, EyeOff, ShieldCheck, Target, Mic, FileDown, Bookmark, BarChart3, MessagesSquare, PencilLine } from 'lucide-react';
+import { Button, Logo, RichAnswer, cx } from '../components/ui';
+import HawkEye from '../components/HawkEye';
 import { useLoadDemo } from '../lib/demoLoader';
-import { categoryMeta, STATIC_DEMO } from '../lib/constants';
+import { STATIC_DEMO } from '../lib/constants';
 import { matchLocal } from '../lib/demoEngine';
 import { SAMPLE_ANALYSIS, SAMPLE_JOB } from '../lib/sampleData';
 
 const SECTIONS = [
   ['how', 'How it works'],
-  ['features', 'Features'],
   ['examples', 'Examples'],
+  ['features', 'Features'],
   ['faq', 'FAQ'],
 ];
 
 // The app uses hash routing, so a plain href="#faq" would be read as a route.
-// Scroll to the section instead.
 const scrollToSection = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
-const STEPS = [
-  [FileUp, 'Upload your resume', 'Drop in a PDF or DOCX, or paste your resume text.'],
-  [ScanSearch, 'We analyze your profile', 'Skills, experience, projects and the things interviewers will notice.'],
-  [Wand2, 'Get tailored questions', 'Pick a role, categories and difficulty. Every question comes with a personalized answer.'],
-  [Mic, 'Practice and improve', 'Answer in a mock interview and get scored feedback with an improved answer.'],
+// Deliveries for the hero review: real lines from the sample resume, and the
+// questions the demo actually builds from them.
+const DELIVERIES = [
+  {
+    source: 'Finlytics',
+    line: 'Cut dashboard load time from 4.2s to 1.6s.',
+    category: 'Resume-based · Intermediate',
+    question: 'Your resume says 4.2s to 1.6s. Walk me through exactly how you did it.',
+    verdicts: [
+      ['Pitching', 'Your resume', 'green'],
+      ['Impact', 'A real metric', 'green'],
+      ['Wickets', 'Will be asked', 'red'],
+    ],
+  },
+  {
+    source: 'ShopSphere',
+    line: 'WebSocket-based live stock updates on AWS EC2.',
+    category: 'Project-based · Advanced',
+    question: 'What happens to ShopSphere when 10,000 clients connect at once?',
+    verdicts: [
+      ['Pitching', 'Your project', 'green'],
+      ['Impact', 'Scaling limits', 'gold'],
+      ['Wickets', 'Will be asked', 'red'],
+    ],
+  },
+  {
+    source: 'Job description',
+    line: 'Accessibility (WCAG) experience required.',
+    category: 'Tricky · Intermediate',
+    question: 'Accessibility is not on your resume. How would you handle that in this role?',
+    verdicts: [
+      ['Pitching', 'Missing skill', 'gold'],
+      ['Impact', 'Honesty check', 'gold'],
+      ['Wickets', 'Will be asked', 'red'],
+    ],
+  },
 ];
 
-const FEATURES = [
-  [Target, 'Resume-specific questions', 'Questions that name your actual projects, tools and achievements, not generic lists.'],
-  [MessagesSquare, '10 interview categories', 'From personal introduction and HR to technical, scenario, leadership and tricky questions.'],
-  [Brain, 'Answers that coach you', 'Sample answer, why it’s asked, key points, mistakes to avoid and likely follow-ups.'],
-  [ShieldCheck, 'Never invents your experience', 'Gaps are clearly highlighted for you to fill in with your own real details.'],
-  [Mic, STATIC_DEMO ? 'Scored mock interviews' : 'AI mock interviews', 'Scored on clarity, relevance, confidence and structure, with a final report.'],
-  [BarChart3, 'Job description matching', 'See matched and missing skills and prepare for the gaps before they ask.'],
-  [Bookmark, 'Save & organize', 'Bookmark questions, filter by category and difficulty, and track progress.'],
-  [FileDown, 'PDF prep reports', 'Download your questions and mock interview results to review anywhere.'],
+const STEPS = [
+  ['Upload', 'Drop in a PDF or DOCX, or paste your resume text.'],
+  ['Track', 'Every skill, project and number is picked out: the lines an interviewer will notice.'],
+  ['Review', 'Pick role, categories and difficulty. Each question shows the resume line it came from and a sample answer.'],
+  ['Verdict', 'Answer in a mock interview and get scored on clarity, relevance, confidence and structure.'],
 ];
 
 const EXAMPLES = [
   {
-    category: 'Resume-Based',
+    category: 'Resume-based',
     difficulty: 'Intermediate',
     question: 'Your resume says you cut dashboard load time from 4.2s to 1.6s. Walk me through exactly how you did that.',
     ref: 'Software Engineer II at Finlytics',
@@ -70,7 +74,7 @@ const EXAMPLES = [
     why: 'Interviewers verify headline metrics and check how much of the work was personally yours.',
   },
   {
-    category: 'Project-Based',
+    category: 'Project-based',
     difficulty: 'Advanced',
     question: 'In ShopSphere you used WebSockets for live stock updates. What happens when 10,000 clients connect at once?',
     ref: 'Project: ShopSphere',
@@ -79,7 +83,7 @@ const EXAMPLES = [
     why: 'Tests whether you understand the scaling limits of a system you built.',
   },
   {
-    category: 'Tricky Questions',
+    category: 'Tricky',
     difficulty: 'Intermediate',
     question: 'This role needs accessibility (WCAG) experience, which isn’t on your resume. How would you handle that?',
     ref: 'Missing skill: Accessibility',
@@ -89,6 +93,16 @@ const EXAMPLES = [
   },
 ];
 
+const FEATURES = [
+  [Target, 'Questions that name your work', 'Your projects, tools and numbers, not a generic list.'],
+  [MessagesSquare, 'Ten categories', 'Introduction and HR through technical, scenario, leadership and tricky questions.'],
+  [ShieldCheck, 'Never invents experience', 'Where a real detail is needed you get a highlighted gap to fill in yourself.'],
+  [BarChart3, 'Job description match', 'Matched and missing skills, so you can prepare for the gaps before they ask.'],
+  [Mic, STATIC_DEMO ? 'Scored mock interviews' : 'AI mock interviews', 'A score out of 10 per answer, four sub-scores and an improved answer.'],
+  [Bookmark, 'Save and track', 'Bookmark questions, mark what you have practiced, filter by category.'],
+  [FileDown, 'PDF prep reports', 'Download questions and mock results to review anywhere.'],
+];
+
 const FAQ = [
   [
     'Is my resume stored anywhere?',
@@ -96,8 +110,8 @@ const FAQ = [
       ? 'No. On this site your resume is read and analyzed entirely in your browser and saved only in your browser’s local storage. It is never uploaded.'
       : 'Your resume and results are saved only in your own browser (local storage). When AI is enabled, the text is sent to the server to analyze it, match it to the job, and write and score questions. It is not stored there.',
   ],
-  ['Will the AI make up experience I don’t have?', 'No. Answers are built only from what’s in your resume. Anywhere a real detail is needed, like a metric or a story, you’ll see a highlighted placeholder to fill in yourself.'],
-  ['What file types are supported?', 'PDF and DOCX up to 5 MB. You can also paste plain text. Scanned image PDFs can’t be read, so paste the text instead.'],
+  ['Will it make up experience I don’t have?', 'No. Answers are built only from what’s in your resume. Anywhere a real detail is needed, like a metric or a story, you’ll see a highlighted placeholder to fill in yourself.'],
+  ['What file types are supported?', 'PDF, DOCX and TXT up to 5 MB. You can also paste plain text. Scanned image PDFs can’t be read, so paste the text instead.'],
   ['Does it work for non-technical roles?', 'Yes. The question categories and answers adapt to any role: sales, marketing, design, operations, finance, product and more.'],
   ['How does the mock interview score me?', 'Each answer gets a score out of 10, plus separate scores for clarity, relevance, confidence and structure, specific feedback and an improved version of your answer.'],
   STATIC_DEMO
@@ -105,90 +119,108 @@ const FAQ = [
     : ['Can I try it without an API key?', 'Yes. Demo mode works fully offline with template-based questions and rule-based scoring. Add a Claude API key on the server for fully AI-generated results.'],
 ];
 
-function HeroPreview() {
-  // Use the real demo numbers so the preview matches what "Try a Demo" shows.
+/** Reveal-on-scroll that starts visible (so no-JS and failed observers still show content). */
+function useInView(threshold = 0.25) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return setSeen(true);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, seen];
+}
+
+function ScoreBug() {
   const matchScore = useMemo(() => matchLocal(SAMPLE_ANALYSIS, SAMPLE_JOB.description)?.matchScore, []);
+  const cells = [
+    ['Batting', SAMPLE_ANALYSIS.name],
+    ['Exp', `${SAMPLE_ANALYSIS.yearsOfExperience} yrs`],
+    ['Skills', SAMPLE_ANALYSIS.technicalSkills.length],
+    ...(matchScore != null ? [['JD match', `${matchScore}%`]] : []),
+  ];
   return (
-    <div className="relative mx-auto w-full max-w-xl">
-      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-brand-gradient opacity-20 blur-3xl" />
-      <div className="rounded-2xl bg-white p-4 shadow-lift ring-1 ring-navy-100 sm:p-5">
-        <div className="flex items-center gap-3 rounded-xl bg-navy-50 p-3 ring-1 ring-navy-100">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white ring-1 ring-navy-100">
-            <FileText className="h-5 w-5 text-brand-600" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-semibold text-navy-900">Aarav_Mehta_Resume.pdf</div>
-            <div className="flex items-center gap-1 text-xs text-emerald-600">
-              <CheckCircle2 className="h-3 w-3" /> Analyzed · {SAMPLE_ANALYSIS.yearsOfExperience} yrs · {SAMPLE_ANALYSIS.technicalSkills.length} skills
-            </div>
-          </div>
-          {matchScore != null && <Badge className="bg-brand-50 text-brand-700 ring-brand-200">{matchScore}% match</Badge>}
-        </div>
-        <div className="mt-3 space-y-2.5">
-          {EXAMPLES.slice(0, 2).map((e, i) => {
-            const c = categoryMeta(e.category);
-            return (
-              <div key={i} className={cx('rounded-xl p-3.5 ring-1', i === 0 ? 'bg-white ring-brand-200 shadow-card' : 'bg-white ring-navy-100')}>
-                <div className="mb-1.5 flex gap-1.5">
-                  <Badge className={c.color} icon={c.icon}>
-                    {e.category}
-                  </Badge>
-                  <Badge>{e.difficulty}</Badge>
-                </div>
-                <div className="text-sm font-semibold leading-snug text-navy-900">{e.question}</div>
-                {i === 0 && (
-                  <div className="mt-2.5 rounded-lg bg-brand-soft p-2.5 text-xs leading-relaxed text-navy-700 ring-1 ring-brand-100">
-                    <span className="font-semibold text-brand-700">Sample answer: </span>
-                    At Finlytics, the customer dashboard was our most-used page… I profiled it first and found{' '}
-                    <mark className="rounded bg-amber-100 px-1 text-amber-800">✎ the bottlenecks you measured</mark>…
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="absolute -bottom-5 -left-3 hidden items-center gap-3 rounded-xl bg-white p-3 shadow-lift ring-1 ring-navy-100 sm:flex">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 font-display text-sm font-bold text-emerald-600 ring-4 ring-emerald-100">8.5</div>
-        <div>
-          <div className="text-xs font-semibold text-navy-900">Mock interview score</div>
-          <div className="text-[11px] text-navy-500">Strong structure & relevance</div>
-        </div>
-      </div>
+    <div className="hidden items-stretch overflow-hidden rounded-md text-[12px] ring-1 ring-navy-200 lg:flex" aria-label="Sample candidate">
+      <span className="caps flex items-center bg-ball px-2.5 font-extrabold text-white">Sample</span>
+      {cells.map(([k, v]) => (
+        <span key={k} className="flex items-center gap-1.5 border-l border-navy-100 bg-navy-50 px-3 py-1.5">
+          <span className="caps font-bold text-navy-400">{k}</span>
+          <span className="font-bold tabular-nums text-navy-900">{v}</span>
+        </span>
+      ))}
     </div>
   );
 }
 
-function ExampleCard({ e }) {
+function ExampleRow({ e, i }) {
   const [open, setOpen] = useState(false);
-  const c = categoryMeta(e.category);
+  const [ref, seen] = useInView(0.3);
   return (
-    <div className="flex flex-col rounded-2xl bg-white p-5 shadow-card ring-1 ring-navy-100 transition hover:shadow-lift">
-      <div className="mb-3 flex flex-wrap gap-1.5">
-        <Badge className={c.color} icon={c.icon}>
-          {e.category}
-        </Badge>
-        <Badge>{e.difficulty}</Badge>
+    <li ref={ref} className="grid gap-4 border-t border-navy-100 py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10">
+      {/* The resume line, then the track to the question */}
+      <div className="relative">
+        <div className="caps text-xs font-bold text-navy-400">
+          Delivery {i + 1} · {e.category} · {e.difficulty}
+        </div>
+        <div className="mt-3 inline-flex max-w-full items-stretch">
+          <span className="caps flex items-center bg-ball px-2 text-[11px] font-extrabold text-white">From</span>
+          <span className="cut-r flex items-center gap-1.5 bg-crease py-1.5 pl-2.5 pr-5 text-[13px] font-semibold text-ink">
+            <FileText className="h-3.5 w-3.5 shrink-0" /> {e.ref}
+          </span>
+        </div>
+        <svg aria-hidden viewBox="0 0 300 70" className="mt-2 hidden h-16 w-full md:block" preserveAspectRatio="none">
+          <path
+            d="M10 4 C 60 60, 200 70, 296 40"
+            fill="none"
+            stroke="#e23b3b"
+            strokeWidth="3"
+            strokeLinecap="round"
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset={seen ? 0 : 1}
+            style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.45,0,0.2,1)' }}
+          />
+          <circle cx="296" cy="40" r="5" fill="#e23b3b" opacity={seen ? 1 : 0} style={{ transition: 'opacity .2s 0.9s' }} />
+        </svg>
+        <p className="mt-3 max-w-sm text-sm text-navy-500">
+          <span className="font-semibold text-navy-700">Why they ask: </span>
+          {e.why}
+        </p>
       </div>
-      <h3 className="font-semibold leading-snug text-navy-900">{e.question}</h3>
-      <div className="mt-2 flex items-center gap-1.5 text-xs text-navy-400">
-        <FileText className="h-3.5 w-3.5" /> Based on: {e.ref}
-      </div>
-      <p className="mt-3 text-sm text-navy-500">
-        <span className="font-medium text-navy-700">Why they ask: </span>
-        {e.why}
-      </p>
-      <div className="mt-auto pt-4">
-        <button onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700">
-          {open ? 'Hide' : 'Show'} sample answer <ChevronDown className={cx('h-4 w-4 transition', open && 'rotate-180')} />
+      <div>
+        <h3 className="font-display text-2xl font-bold leading-tight text-navy-900 text-balance sm:text-[28px]" style={{ fontStretch: '85%' }}>
+          {e.question}
+        </h3>
+        <button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="mt-4 inline-flex items-center gap-2 rounded-md bg-navy-50 px-3 py-2 text-sm font-semibold text-navy-800 ring-1 ring-navy-200 transition hover:bg-lift hover:text-navy-900"
+        >
+          {open ? <EyeOff className="h-4 w-4 text-gold" /> : <Eye className="h-4 w-4 text-gold" />}
+          {open ? 'Hide sample answer' : 'Reveal sample answer'}
         </button>
-        {open && (
-          <div className="mt-3 animate-fade-up rounded-xl bg-brand-soft p-3.5 ring-1 ring-brand-100">
-            <RichAnswer text={e.answer} className="text-sm text-navy-700" />
+        <div
+          className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+          style={{ gridTemplateRows: open ? '1fr' : '0fr', opacity: open ? 1 : 0 }}
+        >
+          <div className="overflow-hidden">
+            <div className="mt-4 max-w-[68ch] rounded-md bg-navy-50 p-4 ring-1 ring-navy-100">
+              <RichAnswer text={e.answer} className="text-[15px] text-navy-700" />
+            </div>
           </div>
-        )}
+        </div>
       </div>
-    </div>
+    </li>
   );
 }
 
@@ -196,12 +228,52 @@ function FaqItem({ q, a }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-navy-100">
-      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-4 py-5 text-left" aria-expanded={open}>
-        <span className="font-semibold text-navy-900">{q}</span>
-        <ChevronDown className={cx('h-5 w-5 shrink-0 text-navy-400 transition', open && 'rotate-180 text-brand-500')} />
+      <button onClick={() => setOpen((o) => !o)} className="group flex w-full items-center justify-between gap-4 py-5 text-left" aria-expanded={open}>
+        <span className="text-[17px] font-semibold text-navy-900 group-hover:text-gold">{q}</span>
+        <ChevronDown className={cx('h-5 w-5 shrink-0 text-navy-400 transition duration-200', open && 'rotate-180 text-gold')} />
       </button>
-      {open && <p className="-mt-1 animate-fade-up pb-5 pr-8 leading-relaxed text-navy-600">{a}</p>}
+      <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: open ? '1fr' : '0fr' }}>
+        <div className="overflow-hidden">
+          <p className="max-w-[68ch] pb-5 pr-8 leading-relaxed text-navy-600">{a}</p>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function SectionTitle({ children, sub }) {
+  return (
+    <div className="max-w-3xl">
+      <h2 className="caps font-display text-4xl font-extrabold leading-[0.95] text-navy-900 text-balance sm:text-5xl">{children}</h2>
+      {sub && <p className="mt-4 max-w-2xl text-lg leading-relaxed text-navy-500">{sub}</p>}
+    </div>
+  );
+}
+
+function Steps() {
+  const [ref, seen] = useInView(0.3);
+  return (
+    <ol ref={ref} className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
+      {/* The pitch line the steps sit on */}
+      <div aria-hidden className="absolute left-0 right-0 top-[22px] hidden h-[3px] bg-navy-100 md:block">
+        <div className="h-full origin-left bg-gold transition-transform duration-[1400ms] ease-[cubic-bezier(0.45,0,0.2,1)]" style={{ transform: `scaleX(${seen ? 1 : 0})` }} />
+      </div>
+      {STEPS.map(([t, d], i) => (
+        <li key={t} className="relative">
+          <div
+            className={cx(
+              'caps relative flex h-11 w-11 items-center justify-center rounded-md font-display text-xl font-extrabold transition-colors duration-300',
+              seen ? 'bg-gold text-ink' : 'bg-navy-100 text-navy-500'
+            )}
+            style={{ transitionDelay: `${i * 300}ms` }}
+          >
+            {i + 1}
+          </div>
+          <h3 className="caps mt-5 font-display text-2xl font-extrabold text-navy-900">{t}</h3>
+          <p className="mt-2 max-w-xs text-[15px] leading-relaxed text-navy-500">{d}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -211,33 +283,36 @@ export default function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const goTo = (id) => {
     if (!menuOpen) return scrollToSection(id);
-    // Closing the mobile menu shrinks the header, which moves the page:
-    // wait for that render before measuring where to scroll.
+    // Closing the mobile menu shrinks the header: wait for that render before scrolling.
     setMenuOpen(false);
     setTimeout(() => scrollToSection(id), 50);
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="floodlit min-h-screen overflow-x-clip">
       {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-navy-100/70 bg-white/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/">
+      <header className="sticky top-0 z-40 border-b border-navy-100 bg-stadium/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" aria-label="InterviewPrep AI home">
             <Logo />
           </Link>
-          <nav className="hidden items-center gap-8 text-sm font-medium text-navy-500 md:flex">
+          <nav className="hidden items-center gap-7 text-sm font-semibold text-navy-500 md:flex">
             {SECTIONS.map(([id, label]) => (
-              <button key={id} onClick={() => goTo(id)} className="hover:text-navy-900">
+              <button key={id} onClick={() => goTo(id)} className="transition-colors hover:text-navy-900">
                 {label}
               </button>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <Button to="/app/dashboard" variant="ghost" size="sm" className="hidden sm:inline-flex">Open app</Button>
-            <Button to="/app/upload" size="sm">Get started</Button>
+            <Button to="/app/dashboard" variant="ghost" size="sm" className="hidden sm:inline-flex">
+              Open app
+            </Button>
+            <Button to="/app/upload" size="sm">
+              Get started
+            </Button>
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="rounded-lg p-2 text-navy-600 hover:bg-navy-100 md:hidden"
+              className="rounded-md p-2 text-navy-600 hover:bg-navy-100 md:hidden"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
             >
@@ -246,176 +321,114 @@ export default function Landing() {
           </div>
         </div>
         {menuOpen && (
-          <nav className="animate-fade-up border-t border-navy-100 bg-white px-4 py-2 md:hidden">
+          <nav className="animate-cut-in border-t border-navy-100 bg-stadium px-4 py-2 md:hidden">
             {SECTIONS.map(([id, label]) => (
-              <button key={id} onClick={() => goTo(id)} className="block w-full rounded-lg px-2 py-2.5 text-left text-sm font-medium text-navy-700 hover:bg-navy-50">
+              <button key={id} onClick={() => goTo(id)} className="block w-full rounded-md px-2 py-2.5 text-left text-sm font-semibold text-navy-700 hover:bg-navy-100">
                 {label}
               </button>
             ))}
-            <Link to="/app/dashboard" className="block rounded-lg px-2 py-2.5 text-sm font-medium text-brand-600 hover:bg-navy-50 sm:hidden">
+            <Link to="/app/dashboard" className="block rounded-md px-2 py-2.5 text-sm font-semibold text-gold hover:bg-navy-100 sm:hidden">
               Open app
             </Link>
           </nav>
         )}
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_70%)]" />
-        <div className="absolute left-1/2 top-0 -z-0 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-brand-100/50 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-2 lg:pb-28">
-          <div className="animate-fade-up">
-            <Badge className="bg-white text-brand-700 ring-brand-200 shadow-sm" icon={Sparkles}>
-              {STATIC_DEMO ? 'Free demo · runs in your browser' : 'AI interview coach, powered by Claude'}
-            </Badge>
-            <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-navy-900 text-balance sm:text-5xl lg:text-[56px]">
-              Turn Your Resume Into Your{' '}
-              <span className="bg-brand-gradient bg-clip-text text-transparent">Interview Superpower.</span>
+      {/* Hero: the review */}
+      <section className="relative">
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="caps flex items-center gap-2 text-xs font-bold text-navy-400">
+              <span className="relative flex h-2 w-2">
+                <span className="pulse-ring absolute inset-0 rounded-full bg-ball" />
+                <span className="relative h-2 w-2 rounded-full bg-ball" />
+              </span>
+              {STATIC_DEMO ? 'Free demo · runs in your browser' : 'Interview review · powered by Claude'}
+            </div>
+            <ScoreBug />
+          </div>
+        </div>
+        <div className="mx-auto grid max-w-7xl items-center gap-y-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-12 lg:gap-x-10 lg:pb-32 lg:pt-12">
+          <div className="lg:col-span-5">
+            <h1 className="caps font-display text-[44px] font-extrabold leading-[0.9] text-navy-900 text-balance sm:text-6xl lg:text-[76px]" style={{ fontStretch: '66%' }}>
+              Every question, <span className="text-gold">tracked back</span> to your resume.
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-navy-500">
-              Upload your resume. Discover the questions recruiters will ask. Practice with {STATIC_DEMO ? 'personalized sample answers' : 'AI-powered answers'} and ace your next interview.
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-navy-600 text-pretty">
+              Upload your resume and see the questions an interviewer will bowl at it, each traced to the line it came from, with {STATIC_DEMO ? 'a personalized sample answer' : 'an AI-written sample answer'} and a scored practice round.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button to="/app/upload" size="lg" className="w-full sm:w-auto">
-                  Generate My Interview Questions <ArrowRight className="h-4 w-4" />
-                </Button>
+                Review my resume <ArrowRight className="h-4 w-4" />
+              </Button>
               <Button size="lg" variant="secondary" icon={Play} onClick={tryDemo}>
-                Try a Demo
+                Watch a demo review
               </Button>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-500">
-              {['No sign-up required', 'PDF & DOCX', 'Private by default'].map((t) => (
-                <span key={t} className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" /> {t}
-                </span>
-              ))}
+            <p className="mt-6 text-sm text-navy-400">No sign-up. PDF, DOCX or pasted text. Saved only in your browser.</p>
+          </div>
+          <div className="lg:col-span-7">
+            <div className="relative mx-auto max-w-[640px] pb-10">
+              <HawkEye deliveries={DELIVERIES} label="Demo: a resume line tracked into an interview question" />
             </div>
           </div>
-          <HeroPreview />
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-16 border-y border-navy-100 bg-navy-50/50 py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="text-sm font-semibold uppercase tracking-wider text-brand-600">How it works</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">From resume to ready in minutes</h2>
-          </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(([Icon, t, d], i) => (
-              <div key={t} className="relative rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100">
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-glow">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <span className="font-display text-3xl font-extrabold text-navy-100">0{i + 1}</span>
-                </div>
-                <h3 className="font-display font-semibold text-navy-900">{t}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-navy-500">{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section id="features" className="scroll-mt-16 py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="text-sm font-semibold uppercase tracking-wider text-brand-600">Features</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">Everything you need to prepare with confidence</h2>
-            <p className="mt-3 text-lg text-navy-500">Built like an experienced recruiter and interview coach would prepare you.</p>
-          </div>
-          <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(([Icon, t, d]) => (
-              <div key={t}>
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-600 ring-1 ring-brand-100">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="font-semibold text-navy-900">{t}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-navy-500">{d}</p>
-              </div>
-            ))}
-          </div>
+      <section id="how" className="scroll-mt-16 border-t border-navy-100 bg-[#081029] py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionTitle sub="Four steps from file to verdict. The whole review takes a few minutes.">From resume to review</SectionTitle>
+          <Steps />
         </div>
       </section>
 
       {/* Examples */}
-      <section id="examples" className="scroll-mt-16 bg-navy-900 py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="text-sm font-semibold uppercase tracking-wider text-brand-300">Example questions</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">Questions that sound like they read your resume</h2>
-            <p className="mt-3 text-lg text-navy-300">Generated from a sample full-stack developer resume and a Senior Frontend Engineer job description.</p>
-          </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-3">
-            {EXAMPLES.map((e) => (
-              <ExampleCard key={e.question} e={e} />
+      <section id="examples" className="scroll-mt-16 py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <SectionTitle sub={`Generated from a sample full-stack developer resume and a ${SAMPLE_JOB.title} job description. Answers stay hidden until you reveal them, the way you should practice.`}>
+            Questions that read your resume
+          </SectionTitle>
+          <ul className="mt-12 border-b border-navy-100">
+            {EXAMPLES.map((e, i) => (
+              <ExampleRow key={e.question} e={e} i={i} />
             ))}
-          </div>
-          <div className="mt-10 text-center">
-            <Button size="lg" variant="secondary" icon={Play} onClick={tryDemo}>
+          </ul>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <Button size="lg" icon={Play} onClick={tryDemo}>
               Explore the full demo
             </Button>
+            <span className="flex items-center gap-2 text-sm text-navy-500">
+              <PencilLine className="h-4 w-4 text-gold" /> Gold highlights are details only you can fill in.
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Benefits */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-          <div>
-            <div className="text-sm font-semibold uppercase tracking-wider text-brand-600">Benefits</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">Walk in knowing what they’ll ask</h2>
-            <p className="mt-4 text-lg leading-relaxed text-navy-500">
-              Most candidates prepare with generic question lists. Interviewers ask about <em>your</em> resume. InterviewPrep AI closes that gap.
-            </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {[
-                [Zap, 'Prepare 10x faster', 'Skip hours of searching for questions.'],
-                [Target, 'No surprises', 'Rehearse the exact claims they’ll probe.'],
-                [Star, 'Stronger answers', 'STAR-structured, concise and authentic.'],
-                [Clock, 'Practice anytime', 'Mock interviews on your schedule.'],
-              ].map(([Icon, t, d]) => (
-                <div key={t} className="flex gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-navy-900">{t}</div>
-                    <div className="text-sm text-navy-500">{d}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+      {/* Features as a broadcast stats table, not a card grid */}
+      <section id="features" className="scroll-mt-16 border-t border-navy-100 bg-[#081029] py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionTitle sub="Built the way an experienced interviewer would prepare you.">What the review covers</SectionTitle>
           </div>
-          <div className="rounded-2xl bg-brand-soft p-6 ring-1 ring-brand-100 sm:p-8">
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                ['10', 'question categories'],
-                ['4', 'difficulty levels'],
-                ['50', 'questions per set'],
-                ['4', 'scoring dimensions'],
-              ].map(([n, l]) => (
-                <div key={l} className="rounded-xl bg-white p-5 shadow-card ring-1 ring-navy-100">
-                  <div className="font-display text-4xl font-extrabold text-navy-900">{n}</div>
-                  <div className="mt-1 text-sm text-navy-500">{l}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <dl className="lg:col-span-8">
+            {FEATURES.map(([Icon, t, d]) => (
+              <div key={t} className="group grid grid-cols-[auto_1fr] items-baseline gap-x-5 border-b border-navy-100 py-5 first:border-t sm:grid-cols-[auto_minmax(0,16rem)_1fr]">
+                <Icon className="h-5 w-5 translate-y-1 text-navy-400 transition-colors group-hover:text-gold" aria-hidden />
+                <dt className="caps font-display text-xl font-extrabold text-navy-900">{t}</dt>
+                <dd className="col-start-2 mt-1 text-[15px] leading-relaxed text-navy-500 sm:col-start-3 sm:mt-0">{d}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-16 border-t border-navy-100 bg-navy-50/50 py-20 sm:py-24">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <div className="text-center">
-            <div className="text-sm font-semibold uppercase tracking-wider text-brand-600">FAQ</div>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">Questions, answered</h2>
+      <section id="faq" className="scroll-mt-16 py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <SectionTitle>Questions, answered</SectionTitle>
           </div>
-          <div className="mt-10 rounded-2xl bg-white px-5 shadow-card ring-1 ring-navy-100 sm:px-8">
+          <div className="border-t border-navy-100 lg:col-span-8">
             {FAQ.map(([q, a]) => (
               <FaqItem key={q} q={q} a={a} />
             ))}
@@ -423,20 +436,29 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="relative overflow-hidden rounded-3xl bg-brand-gradient px-6 py-14 text-center shadow-glow sm:px-12">
-            <div className="bg-grid absolute inset-0 opacity-20" />
-            <div className="relative">
-              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">Your next interview starts with your resume</h2>
-              <p className="mx-auto mt-3 max-w-xl text-lg text-white/80">Upload it now and see the questions recruiters are most likely to ask.</p>
-              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-                <Button to="/app/upload" size="lg" variant="secondary" className="w-full sm:w-auto">
-                    Generate My Interview Questions <ArrowRight className="h-4 w-4" />
-                  </Button>
-                <Button size="lg" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" icon={Play} onClick={tryDemo}>
-                  Try a Demo
+      {/* Closing call: the decision panel */}
+      <section className="pb-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="relative overflow-hidden rounded-lg bg-crease px-6 py-14 text-ink sm:px-12">
+            <svg aria-hidden className="pointer-events-none absolute -right-10 top-0 h-full w-1/2 opacity-[0.12]" viewBox="0 0 200 200" preserveAspectRatio="xMaxYMid slice">
+              <path d="M80 200 L120 200 L106 0 L94 0 Z" fill="#3fa34d" />
+              <path d="M10 190 C 60 150, 90 80, 100 20" fill="none" stroke="#e23b3b" strokeWidth="6" strokeLinecap="round" />
+            </svg>
+            <div className="relative max-w-2xl">
+              <div className="inline-flex items-stretch">
+                <span className="caps bg-ink px-3 py-1 text-xs font-extrabold text-crease">Decision</span>
+                <span className="caps cut-l bg-pitch px-4 py-1 pl-5 text-xs font-extrabold text-white">Ready to review</span>
+              </div>
+              <h2 className="caps mt-5 font-display text-4xl font-extrabold leading-[0.95] text-balance sm:text-5xl" style={{ fontStretch: '70%' }}>
+                Your next interview starts with your resume.
+              </h2>
+              <p className="mt-4 max-w-xl text-lg text-[#33406a]">Upload it now and see the questions recruiters are most likely to ask.</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button to="/app/upload" size="lg" className="w-full bg-ink text-gold shadow-none hover:bg-[#16244f] sm:w-auto">
+                  Review my resume <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button size="lg" variant="ghost" className="text-ink hover:bg-ink/10 hover:text-ink" icon={Play} onClick={tryDemo}>
+                  Watch a demo review
                 </Button>
               </div>
             </div>
@@ -446,12 +468,12 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="border-t border-navy-100">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <Logo />
             <p className="mt-2 text-sm text-navy-400">{STATIC_DEMO ? 'Interview preparation from your resume.' : 'AI-powered interview preparation from your resume.'}</p>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-navy-500">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-navy-500">
             <Link to="/app/dashboard" className="hover:text-navy-900">Dashboard</Link>
             <Link to="/app/upload" className="hover:text-navy-900">Upload resume</Link>
             <Link to="/app/mock" className="hover:text-navy-900">Mock interview</Link>

@@ -107,7 +107,7 @@ export default function Settings() {
               key={id}
               onClick={() => set({ mode: id })}
               aria-pressed={settings.mode === id}
-              className={cx('rounded-xl p-4 text-left ring-1 transition', settings.mode === id ? 'bg-brand-50 ring-2 ring-brand-400' : 'bg-white ring-navy-200 hover:ring-navy-300')}
+              className={cx('rounded-md p-4 text-left ring-1 transition', settings.mode === id ? 'bg-brand-50 ring-2 ring-brand-400' : 'bg-navy-50 ring-navy-200 hover:ring-navy-300')}
             >
               <div className="flex items-center gap-2 font-semibold text-navy-900">
                 <Icon className="h-4 w-4 text-brand-600" /> {t}
@@ -116,7 +116,7 @@ export default function Settings() {
             </button>
           ))}
         </div>
-        <div className="mt-5 flex flex-col gap-4 rounded-xl bg-navy-50 p-4 ring-1 ring-navy-100 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-4 rounded-md bg-navy-50 p-4 ring-1 ring-navy-100 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1.5">
             <StatusRow ok={health.serverUp} label={health.serverUp ? 'Backend server running' : 'Backend server not reachable'} />
             <StatusRow ok={health.aiEnabled} label={health.aiEnabled ? `API key configured (${health.model})` : 'No ANTHROPIC_API_KEY on the server'} />
@@ -129,8 +129,8 @@ export default function Settings() {
         {settings.mode === 'auto' && !health.aiEnabled && health.checked && (
           <div className="mt-4">
             <Alert tone="info" title="Enable Claude AI">
-              Copy <code className="rounded bg-white/70 px-1">.env.example</code> to <code className="rounded bg-white/70 px-1">.env</code>, add your <code className="rounded bg-white/70 px-1">ANTHROPIC_API_KEY</code>, then restart with{' '}
-              <code className="rounded bg-white/70 px-1">npm run dev</code>. The key stays on the server and is never sent to the browser.
+              Copy <code className="rounded bg-navy-50/70 px-1">.env.example</code> to <code className="rounded bg-navy-50/70 px-1">.env</code>, add your <code className="rounded bg-navy-50/70 px-1">ANTHROPIC_API_KEY</code>, then restart with{' '}
+              <code className="rounded bg-navy-50/70 px-1">npm run dev</code>. The key stays on the server and is never sent to the browser.
             </Alert>
           </div>
         )}

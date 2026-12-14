@@ -103,7 +103,8 @@ export const api = {
           count: payload.count,
         }),
       }),
-      1400
+      // Long enough for one full ball-tracking review to play on the generating screen.
+      2300
     ),
 
   regenerate: (mode, payload) =>

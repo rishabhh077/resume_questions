@@ -16,7 +16,7 @@ function ResultRow({ r, i }) {
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-4 p-4 text-left sm:p-5" aria-expanded={open}>
         <div
           className={cx(
-            'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-base font-bold',
+            'flex h-11 w-11 shrink-0 items-center justify-center rounded-md font-display text-base font-bold',
             s >= 8 ? 'bg-emerald-50 text-emerald-700' : s >= 6 ? 'bg-brand-50 text-brand-700' : s >= 4 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'
           )}
         >
@@ -40,7 +40,7 @@ function ResultRow({ r, i }) {
       {open && (
         <div className="animate-fade-up space-y-5 border-t border-navy-100 p-4 sm:p-6">
           <div>
-            <div className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-navy-500">Your answer</div>
+            <div className="mb-1.5 caps text-xs font-extrabold text-navy-500">Your answer</div>
             <p className="whitespace-pre-line text-sm leading-relaxed text-navy-600">{r.answer}</p>
           </div>
           <EvaluationView ev={r.evaluation} />
@@ -109,8 +109,8 @@ export default function MockReport() {
           </div>
           <div className="mt-4 grid w-full grid-cols-2 gap-2">
             {dims.map(({ d, v }) => (
-              <div key={d} className="rounded-xl bg-navy-50 px-3 py-2 ring-1 ring-navy-100">
-                <div className="text-[11px] font-medium uppercase tracking-wide text-navy-400">{d}</div>
+              <div key={d} className="rounded-md bg-navy-50 px-3 py-2 ring-1 ring-navy-100">
+                <div className="caps text-[11px] font-bold text-navy-400">{d}</div>
                 <div className="font-display text-lg font-bold text-navy-900">{v.toFixed(1)}</div>
               </div>
             ))}
@@ -127,7 +127,7 @@ export default function MockReport() {
                   ['Next steps', ListTodo, 'text-brand-600', r.nextSteps],
                 ].map(([t, Icon, tone, items]) => (
                   <div key={t}>
-                    <div className={cx('mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide', tone)}>
+                    <div className={cx('mb-2 flex items-center gap-1.5 caps text-xs font-extrabold', tone)}>
                       <Icon className="h-3.5 w-3.5" /> {t}
                     </div>
                     <ul className="space-y-2 text-sm leading-snug text-navy-700">

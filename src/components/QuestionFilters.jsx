@@ -15,7 +15,7 @@ export function useFiltered(questions, filters) {
 export const emptyFilters = { category: 'All', difficulty: 'All', search: '' };
 
 const selectCls =
-  'h-10 rounded-xl border-0 bg-white pl-3 pr-8 text-sm font-medium text-navy-700 ring-1 ring-navy-200 focus:outline-none focus:ring-2 focus:ring-brand-400';
+  'h-10 rounded-md border-0 bg-navy-50 pl-3 pr-8 text-sm font-medium text-navy-700 ring-1 ring-navy-200 focus:outline-none focus:ring-2 focus:ring-brand-400';
 
 export default function QuestionFilters({ filters, setFilters, questions, total }) {
   const present = new Set(questions.map((q) => q.category));
@@ -28,7 +28,7 @@ export default function QuestionFilters({ filters, setFilters, questions, total 
           value={filters.search}
           onChange={(e) => setFilters({ ...filters, search: e.target.value })}
           placeholder="Search questions and answers…"
-          className="h-10 w-full rounded-xl border-0 bg-white pl-9 pr-3 text-sm text-navy-900 ring-1 ring-navy-200 placeholder:text-navy-300 focus:outline-none focus:ring-2 focus:ring-brand-400"
+          className="h-10 w-full rounded-md border-0 bg-navy-50 pl-9 pr-3 text-sm text-navy-900 ring-1 ring-navy-200 placeholder:text-navy-300 focus:outline-none focus:ring-2 focus:ring-brand-400"
           aria-label="Search questions"
         />
       </div>
@@ -46,7 +46,7 @@ export default function QuestionFilters({ filters, setFilters, questions, total 
           ))}
         </select>
         {active && (
-          <button onClick={() => setFilters(emptyFilters)} className="flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-medium text-navy-500 hover:bg-navy-100" aria-label="Clear filters">
+          <button onClick={() => setFilters(emptyFilters)} className="flex h-10 items-center gap-1 rounded-md px-3 text-sm font-medium text-navy-500 hover:bg-navy-100" aria-label="Clear filters">
             <X className="h-4 w-4" />
             <span className="hidden sm:inline">Clear</span>
           </button>
