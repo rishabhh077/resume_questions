@@ -169,14 +169,14 @@ export default function Dashboard() {
             <div className="flex-1">
               <ProgressBar value={progress} className="h-3" />
             </div>
-            <div className="font-display text-xl font-bold text-navy-900">{progress}%</div>
+            <div className="font-display text-xl font-light tabular-nums text-navy-900" style={{ fontStretch: '112%' }}>{progress}%</div>
           </div>
           {perCat.length ? (
             <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {perCat.map((c) => (
                 <div key={c.name} className="flex items-center gap-3">
-                  <div className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1', c.color)}>
-                    <c.icon className="h-4 w-4" />
+                  <div className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ring-1 ring-inset', c.color)}>
+                    <c.icon className="h-4 w-4 text-lumen" strokeWidth={1.75} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex justify-between text-xs">
@@ -219,8 +219,8 @@ export default function Dashboard() {
                   ['Roles', analysis.experience?.length || 0],
                   ['Projects', analysis.projects?.length || 0],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-md bg-navy-50 py-2 ring-1 ring-navy-100">
-                    <div className="font-display text-lg font-bold text-navy-900">{v}</div>
+                  <div key={k} className="rounded-sm bg-black/25 py-2.5 ring-1 ring-inset ring-white/[0.08]">
+                    <div className="font-display text-lg font-light text-navy-900" style={{ fontStretch: '112%' }}>{v}</div>
                     <div className="text-[11px] text-navy-400">{k}</div>
                   </div>
                 ))}
@@ -261,13 +261,13 @@ export default function Dashboard() {
             match.missingSkills.length ? (
               <div className="flex flex-wrap gap-1.5">
                 {match.missingSkills.map((s) => (
-                  <Badge key={s} className="bg-rose-50 text-rose-700 ring-rose-200">
+                  <Badge key={s} className="bg-flare/[0.08] text-flare ring-flare/35">
                     {s}
                   </Badge>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-emerald-700">Your resume covers every requirement we detected.</p>
+              <p className="text-sm text-mint">Your resume covers every requirement we detected.</p>
             )
           ) : (
             <p className="text-sm text-navy-500">
@@ -285,7 +285,7 @@ export default function Dashboard() {
             <ul className="space-y-2">
               {improvements.map((x, i) => (
                 <li key={i} className="flex gap-2 text-sm leading-snug text-navy-700">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sand" />
                   {x}
                 </li>
               ))}
@@ -314,7 +314,7 @@ export default function Dashboard() {
             {recent.map((r) => (
               <li key={r.id}>
                 <Link to={r.to} className="flex items-center gap-3 rounded-md px-2 py-3 transition hover:bg-navy-50">
-                  <div className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', r.type === 'mock' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600')}>
+                  <div className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', r.type === 'mock' ? 'bg-brand-50 text-brand-700' : 'bg-brand-50 text-brand-600')}>
                     {r.type === 'mock' ? <Mic className="h-4 w-4" /> : <Target className="h-4 w-4" />}
                   </div>
                   <div className="min-w-0 flex-1">

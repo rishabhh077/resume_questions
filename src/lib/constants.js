@@ -11,27 +11,30 @@ import {
   Zap,
 } from 'lucide-react';
 
+// Lavender is the only hue: categories are told apart by icon and name, not colour.
+const CHIP = 'bg-black/30 text-navy-800 ring-white/[0.14]';
+
 export const CATEGORIES = [
-  { name: 'Personal Introduction', short: 'Intro', icon: UserRound, color: 'bg-sky-50 text-sky-700 ring-sky-200' },
-  { name: 'HR Interview', short: 'HR', icon: Briefcase, color: 'bg-amber-50 text-amber-700 ring-amber-200' },
-  { name: 'Technical', short: 'Technical', icon: Code2, color: 'bg-brand-50 text-brand-700 ring-brand-200' },
-  { name: 'Resume-Based', short: 'Resume', icon: FileText, color: 'bg-indigo-50 text-indigo-700 ring-indigo-200' },
-  { name: 'Project-Based', short: 'Projects', icon: FolderGit2, color: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  { name: 'Behavioral', short: 'Behavioral', icon: MessagesSquare, color: 'bg-rose-50 text-rose-700 ring-rose-200' },
-  { name: 'Scenario-Based', short: 'Scenario', icon: Route, color: 'bg-cyan-50 text-cyan-700 ring-cyan-200' },
-  { name: 'Problem-Solving', short: 'Problem', icon: Puzzle, color: 'bg-violet-50 text-violet-700 ring-violet-200' },
-  { name: 'Leadership & Teamwork', short: 'Leadership', icon: Users, color: 'bg-teal-50 text-teal-700 ring-teal-200' },
-  { name: 'Tricky Questions', short: 'Tricky', icon: Zap, color: 'bg-orange-50 text-orange-700 ring-orange-200' },
+  { name: 'Personal Introduction', short: 'Intro', icon: UserRound, color: CHIP },
+  { name: 'HR Interview', short: 'HR', icon: Briefcase, color: CHIP },
+  { name: 'Technical', short: 'Technical', icon: Code2, color: CHIP },
+  { name: 'Resume-Based', short: 'Resume', icon: FileText, color: CHIP },
+  { name: 'Project-Based', short: 'Projects', icon: FolderGit2, color: CHIP },
+  { name: 'Behavioral', short: 'Behavioral', icon: MessagesSquare, color: CHIP },
+  { name: 'Scenario-Based', short: 'Scenario', icon: Route, color: CHIP },
+  { name: 'Problem-Solving', short: 'Problem', icon: Puzzle, color: CHIP },
+  { name: 'Leadership & Teamwork', short: 'Leadership', icon: Users, color: CHIP },
+  { name: 'Tricky Questions', short: 'Tricky', icon: Zap, color: CHIP },
 ];
 
 export const CATEGORY_NAMES = CATEGORIES.map((c) => c.name);
 export const categoryMeta = (name) => CATEGORIES.find((c) => c.name === name) || CATEGORIES[3];
 
 export const DIFFICULTIES = [
-  { name: 'Beginner', desc: 'Fundamentals and straightforward questions', dot: 'bg-emerald-500' },
-  { name: 'Intermediate', desc: 'Applied questions needing real examples', dot: 'bg-sky-500' },
-  { name: 'Advanced', desc: 'Depth, trade-offs and edge cases', dot: 'bg-brand-500' },
-  { name: 'Expert', desc: 'System thinking and hard follow-ups', dot: 'bg-rose-500' },
+  { name: 'Beginner', desc: 'Fundamentals and straightforward questions', dot: 'bg-lumen/30' },
+  { name: 'Intermediate', desc: 'Applied questions needing real examples', dot: 'bg-lumen/55' },
+  { name: 'Advanced', desc: 'Depth, trade-offs and edge cases', dot: 'bg-lumen/80' },
+  { name: 'Expert', desc: 'System thinking and hard follow-ups', dot: 'bg-lumen shadow-[0_0_6px_rgba(201,179,255,0.8)]' },
 ];
 export const difficultyMeta = (name) => DIFFICULTIES.find((d) => d.name === name) || DIFFICULTIES[1];
 

@@ -254,7 +254,7 @@ function Hero({ onDemo }) {
   const word = (active) =>
     cx(
       "caps font-display select-none whitespace-nowrap text-[clamp(2.4rem,4.2vw,4.75rem)] leading-none text-navy-900 transition-[filter,opacity] duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
-      active ? "opacity-100 blur-0" : "opacity-40 blur-[7px]",
+      active ? "opacity-100 blur-0" : "opacity-[0.55] blur-[3px] lg:opacity-40 lg:blur-[7px]",
     );
 
   return (
@@ -265,7 +265,7 @@ function Hero({ onDemo }) {
           <span className={word(!asking)}>Resume</span>
           <span className={word(asking)}>Interview</span>
         </div>
-        <div className="relative h-[min(58svh,620px)] w-full max-w-[min(100%,680px)] animate-focus lg:h-[min(68svh,720px)] lg:max-w-[min(48vw,760px)]">
+        <div className="relative h-[42svh] w-full max-w-[min(100%,680px)] animate-focus sm:h-[min(58svh,620px)] lg:h-[min(68svh,720px)] lg:max-w-[min(48vw,760px)]">
           <ParticleStage
             shape={asking ? "question" : "resume"}
             label="A cloud of light reads a resume line and takes the shape of the question it produces"
@@ -282,22 +282,22 @@ function Hero({ onDemo }) {
 
       {/* The band: chips, the promise, the two actions. */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-6 sm:px-8 sm:pb-8">
-        <ul className="mb-5 grid max-w-[340px] grid-cols-2 gap-1.5" aria-label="Question categories include">
+        <ul className="mb-4 flex max-w-[360px] flex-wrap gap-1.5 sm:mb-5 sm:grid sm:max-w-[340px] sm:grid-cols-2" aria-label="Question categories include">
           {["Resume-based", "Technical", "Behavioral", "Mock interviews"].map((c) => (
-            <li key={c} className="rounded-sm bg-black/35 px-3 py-1.5 text-center text-[12px] text-navy-800 ring-1 ring-inset ring-white/[0.12]">
+            <li key={c} className="rounded-sm bg-black/35 px-2.5 py-1 text-center text-[12px] text-navy-800 ring-1 ring-inset ring-white/[0.12] sm:px-3 sm:py-1.5">
               {c}
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-5 border-t border-white/[0.14] pt-5 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-4 border-t border-white/[0.14] pt-4 sm:gap-5 sm:pt-5 md:flex-row md:items-end md:justify-between">
           <h1 className="caps max-w-[52ch] text-[13px] leading-[1.5] text-navy-900 sm:text-sm">
             Every interview question, traced back to a line on your resume. A sample answer for each, then a scored practice round.
           </h1>
-          <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
-            <Button to="/app/upload" size="lg">
+          <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-row">
+            <Button to="/app/upload" size="lg" className="px-3 sm:px-6">
               Review my resume <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button size="lg" variant="secondary" icon={Play} onClick={onDemo}>
+            <Button size="lg" variant="secondary" icon={Play} onClick={onDemo} className="px-3 sm:px-6">
               Watch a demo
             </Button>
           </div>

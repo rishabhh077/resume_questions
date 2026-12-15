@@ -213,7 +213,7 @@ export default function UploadResume() {
                     </>
                   ) : state.analysis ? (
                     <>
-                      <CheckCircle2 className="h-3 w-3 text-emerald-500" /> Analyzed · {r.source === 'file' ? fmtSize(r.fileSize) : `${r.text.split(/\s+/).length} words`}
+                      <CheckCircle2 className="h-3 w-3 text-mint" /> Analyzed · {r.source === 'file' ? fmtSize(r.fileSize) : `${r.text.split(/\s+/).length} words`}
                     </>
                   ) : (
                     'Uploaded · not analyzed yet'
@@ -267,7 +267,7 @@ export default function UploadResume() {
                   : 'Your resume is read and analyzed in your browser and saved only there.',
               ].map((t) => (
                 <li key={t} className="flex gap-2.5">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
                   {t}
                 </li>
               ))}

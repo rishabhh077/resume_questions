@@ -99,12 +99,12 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
               {q.difficulty}
             </Badge>
             {q.needsPersonalDetails && (
-              <Badge className="bg-amber-50 text-amber-700 ring-amber-200" icon={PencilLine}>
+              <Badge className="bg-sand/[0.07] text-sand ring-sand/30" icon={PencilLine}>
                 Add your details
               </Badge>
             )}
             {q.practiced && (
-              <Badge className="bg-emerald-50 text-emerald-700 ring-emerald-200" icon={CheckCircle2}>
+              <Badge className="bg-mint/[0.08] text-mint ring-mint/30" icon={CheckCircle2}>
                 Practiced
               </Badge>
             )}
@@ -146,18 +146,18 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
             <Section icon={FileText} title="Sample answer" tone="text-brand-500">
               <RichAnswer text={q.sampleAnswer} className="text-[15px] text-navy-800" />
               {q.needsPersonalDetails && (
-                <p className="mt-2 text-xs text-amber-700">Highlighted parts need your own real details. We never invent experience you don’t have.</p>
+                <p className="mt-2 text-xs text-sand">Highlighted parts need your own real details. We never invent experience you don’t have.</p>
               )}
             </Section>
 
             <div className="grid gap-6 md:grid-cols-2">
               {q.keyPoints?.length > 0 && (
-                <Section icon={ListChecks} title="Key points to include" tone="text-emerald-500">
+                <Section icon={ListChecks} title="Key points to include" tone="text-mint">
                   <List items={q.keyPoints} />
                 </Section>
               )}
               {q.mistakesToAvoid?.length > 0 && (
-                <Section icon={OctagonX} title="Mistakes to avoid" tone="text-rose-500">
+                <Section icon={OctagonX} title="Mistakes to avoid" tone="text-flare">
                   <List items={q.mistakesToAvoid} />
                 </Section>
               )}
@@ -200,7 +200,7 @@ function ActionBtn({ icon: Icon, children, onClick, active, spinning, disabled }
       disabled={disabled}
       className={cx(
         'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium ring-1 transition disabled:opacity-60',
-        active ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-navy-50 text-navy-600 ring-navy-200 hover:bg-navy-50'
+        active ? 'bg-mint/[0.08] text-mint ring-mint/30' : 'bg-navy-50 text-navy-600 ring-navy-200 hover:bg-navy-50'
       )}
     >
       <Icon className={cx('h-3.5 w-3.5', spinning && 'animate-spin')} />

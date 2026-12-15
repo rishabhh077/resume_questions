@@ -73,18 +73,18 @@ export default function History() {
           {rows.map((r) => (
             <div key={r.id} className="flex items-center gap-3 p-4 sm:gap-4">
               <Link to={r.to} className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                <div className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-md', r.type === 'mock' ? 'bg-sky-50 text-sky-600' : 'bg-brand-50 text-brand-600')}>
+                <div className={cx('flex h-10 w-10 shrink-0 items-center justify-center rounded-md', r.type === 'mock' ? 'bg-brand-50 text-brand-700' : 'bg-brand-50 text-brand-600')}>
                   {r.type === 'mock' ? <Mic className="h-[18px] w-[18px]" /> : <Target className="h-[18px] w-[18px]" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="truncate font-semibold text-navy-900">{r.title}</span>
                     {r.type === 'session' && (
-                      <Badge className={r.source === 'ai' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200'} icon={r.source === 'ai' ? Sparkles : FlaskConical}>
+                      <Badge className={r.source === 'ai' ? 'bg-mint/[0.08] text-mint ring-mint/30' : 'bg-sand/[0.07] text-sand ring-sand/30'} icon={r.source === 'ai' ? Sparkles : FlaskConical}>
                         {r.source === 'ai' ? 'AI' : 'Demo'}
                       </Badge>
                     )}
-                    {r.score != null && <Badge className="bg-sky-50 text-sky-700 ring-sky-200">{r.score.toFixed(1)}/10</Badge>}
+                    {r.score != null && <Badge className="bg-brand-50 text-brand-700 ring-brand-200">{r.score.toFixed(1)}/10</Badge>}
                   </div>
                   <div className="truncate text-sm text-navy-500">{r.sub}</div>
                 </div>

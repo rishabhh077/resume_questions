@@ -17,7 +17,7 @@ function ResultRow({ r, i }) {
         <div
           className={cx(
             'flex h-11 w-11 shrink-0 items-center justify-center rounded-md font-display text-base font-bold',
-            s >= 8 ? 'bg-emerald-50 text-emerald-700' : s >= 6 ? 'bg-brand-50 text-brand-700' : s >= 4 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'
+            s >= 8 ? 'bg-mint/[0.08] text-mint' : s >= 6 ? 'bg-brand-50 text-brand-700' : s >= 4 ? 'bg-sand/[0.07] text-sand' : 'bg-flare/[0.08] text-flare'
           )}
         >
           {s}
@@ -122,8 +122,8 @@ export default function MockReport() {
               <p className="text-[15px] leading-relaxed text-navy-700">{r.overallSummary}</p>
               <div className="grid gap-5 sm:grid-cols-3">
                 {[
-                  ['Strengths', Trophy, 'text-emerald-600', r.strengths],
-                  ['Focus areas', Target, 'text-amber-600', r.focusAreas],
+                  ['Strengths', Trophy, 'text-mint', r.strengths],
+                  ['Focus areas', Target, 'text-sand', r.focusAreas],
                   ['Next steps', ListTodo, 'text-brand-600', r.nextSteps],
                 ].map(([t, Icon, tone, items]) => (
                   <div key={t}>

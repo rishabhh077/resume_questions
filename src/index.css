@@ -91,9 +91,11 @@
     inset: -20% -30%;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(118deg, transparent 52%, rgba(255, 255, 255, 0.075) 56%, rgba(255, 255, 255, 0.02) 61%, transparent 64%),
-      linear-gradient(118deg, transparent 63%, rgba(255, 255, 255, 0.05) 66%, transparent 71%),
-      linear-gradient(118deg, transparent 22%, rgba(214, 200, 255, 0.035) 26%, transparent 33%);
+    /* One main shaft from the upper right (soft falloff, bright core), a fainter
+       companion, and a lavender haze on the far side of the room. */
+    background: linear-gradient(118deg, transparent 47%, rgba(255, 255, 255, 0.035) 52%, rgba(255, 255, 255, 0.12) 55.5%, rgba(255, 255, 255, 0.17) 56.5%, rgba(255, 255, 255, 0.06) 59%, transparent 65%),
+      linear-gradient(118deg, transparent 61%, rgba(255, 255, 255, 0.07) 64.5%, transparent 69%),
+      linear-gradient(118deg, transparent 18%, rgba(214, 200, 255, 0.05) 26%, transparent 35%);
     animation: beams 28s ease-in-out infinite alternate;
     will-change: transform;
   }

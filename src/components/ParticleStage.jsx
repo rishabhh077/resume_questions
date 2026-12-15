@@ -108,6 +108,9 @@ const DRAW = {
   },
 };
 
+// How large each form sits in the box: big enough to own it, clear of the edges.
+const SCALE = { resume: 1.16, focus: 1.1, question: 1.32, answer: 1.22, check: 1.24 };
+
 const cache = new Map();
 
 /** n target points for a shape, as [x, y, z] triples in the -1..1 cube. */
@@ -126,17 +129,18 @@ function targets(shape, n) {
       const [cx0, cy0, sx, sy] = lobes[i % 3];
       const u = Math.sqrt(-2 * Math.log(Math.random() || 1e-6));
       const a = Math.random() * Math.PI * 2;
-      out[i * 3] = cx0 + Math.cos(a) * u * sx * 0.62;
-      out[i * 3 + 1] = cy0 + Math.sin(a) * u * sy * 0.62;
+      out[i * 3] = cx0 + Math.cos(a) * u * sx * 0.8;
+      out[i * 3 + 1] = cy0 + Math.sin(a) * u * sy * 0.8;
       out[i * 3 + 2] = (Math.random() - 0.5) * 0.7;
     }
   } else {
     const pts = raster(DRAW[shape]);
     const m = pts.length / 2;
+    const k = SCALE[shape] || 1;
     for (let i = 0; i < n; i++) {
       const j = Math.floor(Math.random() * m) * 2;
-      out[i * 3] = ((pts[j] + Math.random()) / RES) * 2 - 1;
-      out[i * 3 + 1] = ((pts[j + 1] + Math.random()) / RES) * 2 - 1;
+      out[i * 3] = (((pts[j] + Math.random()) / RES) * 2 - 1) * k;
+      out[i * 3 + 1] = (((pts[j + 1] + Math.random()) / RES) * 2 - 1) * k;
       out[i * 3 + 2] = (Math.random() - 0.5) * 0.22;
     }
   }
@@ -191,7 +195,7 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     const small = window.innerWidth < 640;
-    const N = compact ? (small ? 650 : 900) : small ? 1100 : 2000;
+    const N = compact ? (small ? 900 : 1400) : small ? 2000 : 4200;
     const DUST = compact ? 0 : small ? 40 : 90;
 
     const pos = new Float32Array(N * 3);
@@ -207,14 +211,14 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
       pos[i * 3 + 2] = t0[i * 3 + 2] + (Math.random() - 0.5) * 0.9;
       speed[i] = 0.028 + Math.random() * 0.05;
       const r = Math.random();
-      kind[i] = r < 0.06 ? 2 : r < 0.42 ? 1 : 0;
+      kind[i] = r < 0.045 ? 2 : r < 0.21 ? 1 : 0;
       phase[i] = Math.random() * Math.PI * 2;
     }
     tgt.set(t0);
     const dust = Array.from({ length: DUST }, () => [Math.random(), Math.random(), 0.3 + Math.random() * 0.7, Math.random() * Math.PI * 2]);
 
     const spr = [
-      sprite(16, [[0, 'rgba(214,196,255,0.95)'], [0.35, 'rgba(190,160,255,0.55)'], [1, 'rgba(160,120,255,0)']]),
+      sprite(16, [[0, 'rgba(222,204,255,1)'], [0.3, 'rgba(184,150,255,0.7)'], [1, 'rgba(150,110,255,0)']]),
       sprite(16, [[0, 'rgba(255,255,255,0.95)'], [0.4, 'rgba(235,228,255,0.45)'], [1, 'rgba(235,228,255,0)']]),
       sprite(48, [[0, 'rgba(255,255,255,1)'], [0.12, 'rgba(255,255,255,0.9)'], [0.3, 'rgba(220,205,255,0.28)'], [1, 'rgba(200,180,255,0)']]),
     ];
@@ -267,7 +271,7 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
     let lastFrame = 0;
     const draw = (now, moving) => {
       const t = now * 0.001;
-      const dt = lastFrame ? Math.min(250, now - lastFrame) / 16.67 : 1;
+      const dt = lastFrame ? Math.min(1000, now - lastFrame) / 16.67 : 1;
       lastFrame = now;
       const yaw = moving ? Math.sin(t * 0.22) * (compact ? 0.28 : 0.42) : -0.18;
       const tilt = -0.1 + (moving ? Math.sin(t * 0.17) * 0.04 : 0);
@@ -343,7 +347,7 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
       // Particles.
       ctx.globalCompositeOperation = 'lighter';
       const since = now - lastChange;
-      const base = compact ? 1.5 : small ? 1.6 : 1.8;
+      const base = compact ? 1.7 : small ? 1.8 : 2.1;
       for (let i = 0; i < N; i++) {
         const o = i * 3;
         if (moving && since > wait[i]) {
@@ -364,7 +368,7 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
           ctx.drawImage(spr[2], px - sz, py - sz, sz * 2, sz * 2);
         } else {
           const sz = base * s * (kind[i] === 1 ? 1 : 1.25);
-          ctx.globalAlpha = (kind[i] === 1 ? 0.75 : 0.62) * depth;
+          ctx.globalAlpha = (kind[i] === 1 ? 0.7 : 0.82) * depth;
           ctx.drawImage(spr[kind[i]], px - sz, py - sz, sz * 2, sz * 2);
         }
       }

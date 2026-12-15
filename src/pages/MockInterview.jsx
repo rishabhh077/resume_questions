@@ -410,8 +410,8 @@ export default function MockInterview() {
             </div>
 
             {hint && current.keyPoints?.length > 0 && (
-              <div className="mt-4 animate-fade-up rounded-md bg-amber-50 p-4 ring-1 ring-amber-200">
-                <div className="mb-1.5 flex items-center justify-between caps text-xs font-extrabold text-amber-800">
+              <div className="mt-4 animate-fade-up rounded-md bg-sand/[0.07] p-4 ring-1 ring-sand/30">
+                <div className="mb-1.5 flex items-center justify-between caps text-xs font-extrabold text-sand">
                   <span className="flex items-center gap-1.5">
                     <Lightbulb className="h-3.5 w-3.5" /> Points to cover
                   </span>
@@ -419,7 +419,7 @@ export default function MockInterview() {
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <ul className="list-inside list-disc space-y-0.5 text-sm text-amber-900">
+                <ul className="list-inside list-disc space-y-0.5 text-sm text-navy-800">
                   {current.keyPoints.map((k, i) => (
                     <li key={i}>{k}</li>
                   ))}

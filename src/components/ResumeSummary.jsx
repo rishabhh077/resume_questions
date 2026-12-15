@@ -27,7 +27,7 @@ export default function ResumeSummary({ analysis, source }) {
             </div>
             {a.headline && <p className="mt-0.5 text-sm font-medium text-navy-500">{a.headline}</p>}
           </div>
-          <Badge className={source === 'ai' ? 'bg-navy-50 text-emerald-700 ring-emerald-200' : 'bg-navy-50 text-amber-700 ring-amber-200'} icon={source === 'ai' ? Sparkles : FlaskConical}>
+          <Badge className={source === 'ai' ? 'bg-navy-50 text-mint ring-mint/30' : 'bg-navy-50 text-sand ring-sand/30'} icon={source === 'ai' ? Sparkles : FlaskConical}>
             {source === 'ai' ? 'Analyzed by Claude' : 'Demo analysis'}
           </Badge>
         </div>
@@ -66,7 +66,7 @@ export default function ResumeSummary({ analysis, source }) {
           {a.experience?.length > 0 && (
             <ol className="space-y-3">
               {a.experience.slice(0, 4).map((e, i) => (
-                <li key={i} className="relative border-l-2 border-navy-100 pl-3">
+                <li key={i} className="relative border-l border-white/[0.12] pl-3">
                   <div className="text-sm font-semibold text-navy-800">{e.role}</div>
                   <div className="text-xs text-navy-500">
                     {[e.company, e.duration].filter(Boolean).join(' · ')}
@@ -107,7 +107,7 @@ export default function ResumeSummary({ analysis, source }) {
             <ul className="space-y-1.5">
               {[...(a.certifications || []), ...(a.achievements || [])].slice(0, 5).map((c, i) => (
                 <li key={i} className="flex gap-2 text-sm text-navy-700">
-                  <Trophy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  <Trophy className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sand" />
                   {c}
                 </li>
               ))}

@@ -11,7 +11,7 @@ const VARIANTS = {
   primary: 'bg-chalk text-ink hover:bg-white hover:shadow-glow active:scale-[0.98]',
   secondary: 'bg-white/[0.03] text-navy-900 ring-1 ring-inset ring-white/25 hover:bg-white/[0.09] hover:ring-white/45 active:scale-[0.98]',
   ghost: 'text-navy-600 hover:bg-white/[0.06] hover:text-navy-900',
-  danger: 'bg-white/[0.02] text-rose-700 ring-1 ring-inset ring-rose-200 hover:bg-rose-50',
+  danger: 'bg-white/[0.02] text-flare ring-1 ring-inset ring-flare/35 hover:bg-flare/[0.08]',
   soft: 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 hover:bg-brand-100',
 };
 const SIZES = {
@@ -60,7 +60,7 @@ export function Card({ className, children, ...props }) {
 export function Badge({ className, children, icon: Icon }) {
   return (
     <span className={cx('inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium ring-1 ring-inset', className || 'bg-black/30 text-navy-700 ring-white/15')}>
-      {Icon && <Icon className="h-3 w-3" />}
+      {Icon && <Icon className="h-3 w-3 text-lumen" strokeWidth={2} />}
       {children}
     </span>
   );
@@ -225,10 +225,11 @@ export function Skeleton({ className }) {
 
 export function Alert({ tone = 'info', title, children, action }) {
   const tones = {
-    info: ['bg-sky-50 ring-sky-200 text-sky-900', Info, 'text-sky-500'],
-    warn: ['bg-amber-50 ring-amber-200 text-amber-900', AlertTriangle, 'text-amber-500'],
-    error: ['bg-rose-50 ring-rose-200 text-rose-900', AlertTriangle, 'text-rose-500'],
-    success: ['bg-emerald-50 ring-emerald-200 text-emerald-900', CheckCircle2, 'text-emerald-500'],
+    // Smoke for information; the score scale's sand, flare and mint carry warning, error and success.
+    info: ['bg-black/30 ring-white/[0.14] text-navy-800', Info, 'text-lumen'],
+    warn: ['bg-sand/[0.07] ring-sand/30 text-navy-800', AlertTriangle, 'text-sand'],
+    error: ['bg-flare/[0.08] ring-flare/35 text-navy-800', AlertTriangle, 'text-flare'],
+    success: ['bg-mint/[0.07] ring-mint/30 text-navy-800', CheckCircle2, 'text-mint'],
   };
   const [cls, Icon, iconCls] = tones[tone];
   return (

@@ -21,19 +21,19 @@ export function MatchPanel({ match }) {
         </div>
         <div className="grid gap-5 p-5 sm:grid-cols-3">
           <div>
-            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-emerald-700">
+            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-mint">
               <CheckCircle2 className="h-3.5 w-3.5" /> Matched
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {match.matchedSkills.length ? match.matchedSkills.slice(0, 10).map((s) => <Badge key={s} className="bg-emerald-50 text-emerald-700 ring-emerald-200">{s}</Badge>) : <span className="text-sm text-navy-400">None detected</span>}
+              {match.matchedSkills.length ? match.matchedSkills.slice(0, 10).map((s) => <Badge key={s} className="bg-mint/[0.08] text-mint ring-mint/30">{s}</Badge>) : <span className="text-sm text-navy-400">None detected</span>}
             </div>
           </div>
           <div>
-            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-rose-700">
+            <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-flare">
               <XCircle className="h-3.5 w-3.5" /> Missing
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {match.missingSkills.length ? match.missingSkills.slice(0, 10).map((s) => <Badge key={s} className="bg-rose-50 text-rose-700 ring-rose-200">{s}</Badge>) : <span className="text-sm text-navy-400">No gaps found</span>}
+              {match.missingSkills.length ? match.missingSkills.slice(0, 10).map((s) => <Badge key={s} className="bg-flare/[0.08] text-flare ring-flare/35">{s}</Badge>) : <span className="text-sm text-navy-400">No gaps found</span>}
             </div>
           </div>
           <div>
@@ -133,7 +133,7 @@ export default function SessionView() {
           <span className="flex flex-wrap items-center gap-2">
             {session.company && <span>{session.company} ·</span>}
             <span>{session.questions.length} questions · {session.difficulty}</span>
-            <Badge className={session.source === 'ai' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200'} icon={session.source === 'ai' ? Sparkles : FlaskConical}>
+            <Badge className={session.source === 'ai' ? 'bg-mint/[0.08] text-mint ring-mint/30' : 'bg-sand/[0.07] text-sand ring-sand/30'} icon={session.source === 'ai' ? Sparkles : FlaskConical}>
               {session.source === 'ai' ? 'AI generated' : 'Demo'}
             </Badge>
           </span>

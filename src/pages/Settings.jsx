@@ -23,7 +23,7 @@ function Section({ icon: Icon, title, description, children }) {
 function StatusRow({ ok, label }) {
   return (
     <div className="flex items-center gap-2 text-sm">
-      {ok ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <XCircle className="h-4 w-4 text-navy-300" />}
+      {ok ? <CheckCircle2 className="h-4 w-4 text-mint" /> : <XCircle className="h-4 w-4 text-navy-300" />}
       <span className={ok ? 'text-navy-800' : 'text-navy-500'}>{label}</span>
     </div>
   );
