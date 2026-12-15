@@ -302,29 +302,24 @@ export function WireBox({ className }) {
   );
 }
 
-/** Mark: a wireframe square with points of light gathering into a question. */
-export function LogoMark({ className = 'h-7 w-7' }) {
+/** Mark: a cream line-drawn mountain under an orange sun, on a deep green tile. */
+export function LogoMark({ className = 'h-9 w-9 sm:h-11 sm:w-11' }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect x="1" y="1" width="30" height="30" rx="2" fill="none" stroke="rgba(244,245,247,0.55)" strokeWidth="1.2" />
-      <path d="M1 1l6 6M31 1l-6 6M1 31l6-6M31 31l-6-6" stroke="rgba(244,245,247,0.3)" strokeWidth="1" />
-      {[
-        [12.5, 12], [15, 10.2], [18, 10.4], [20, 12.4], [19.6, 15], [17.4, 16.6], [16, 18.6], [16, 21.5],
-      ].map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i === 7 ? 1.3 : 1} fill={i % 3 ? '#c9b3ff' : '#ffffff'} />
-      ))}
-      <circle cx="16" cy="25" r="1.5" fill="#ffffff" />
+    <svg viewBox="0 0 32 32" className={cx('shrink-0', className)} aria-hidden>
+      <rect x="1" y="1" width="30" height="30" rx="7.5" fill="#1d3029" stroke="#efeae0" strokeWidth="1.4" />
+      <path d="M6.6 22.4 12.9 12.6 16.7 17 19.9 13.4 25.6 22.4" fill="none" stroke="#efeae0" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="21.2" cy="8.9" r="1.95" fill="#e0682f" />
     </svg>
   );
 }
 
 export function Logo({ className, compact }) {
   return (
-    <div className={cx('flex items-center gap-2.5', className)}>
+    <div className={cx('flex items-center gap-3', className)}>
       <LogoMark />
       {!compact && (
-        <span className="caps whitespace-nowrap font-display text-[15px] leading-none text-navy-900 sm:text-[16px]">
-          InterviewPrep <span className="text-lumen">AI</span>
+        <span className="whitespace-nowrap text-[19px] font-medium leading-none tracking-[-0.01em] text-navy-900 sm:text-[22px]" style={{ fontStretch: '100%' }}>
+          InterviewPrep AI
         </span>
       )}
     </div>

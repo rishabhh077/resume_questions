@@ -329,7 +329,9 @@ Depth comes from light and smoke more than shadow. The room itself is lit (radia
 
 ## Shapes
 
-Square-ish and drafted. Corners run 2px (buttons, chips, inputs, fields, alerts, light-room cards), 3–4px (cards), 6–8px (toasts, rare containers). Full rounding is reserved for progress tracks, live dots and the active-nav dot. Edges are hairline rings in white at 7% (cards, rules), 10–12% (wells, quiet chips), 14% (inputs, chips) and 25% (secondary button), never solid borders. The recurring silhouette is the wireframe box: a square inside a square joined at the corners, with a faint inner grid. It frames the particle stage, sits behind empty states at 7% white, and is the logo mark.
+Square-ish and drafted. Corners run 2px (buttons, chips, inputs, fields, alerts, light-room cards), 3–4px (cards), 6–8px (toasts, rare containers). Full rounding is reserved for progress tracks, live dots and the active-nav dot. Edges are hairline rings in white at 7% (cards, rules), 10–12% (wells, quiet chips), 14% (inputs, chips) and 25% (secondary button), never solid borders. The recurring silhouette is the wireframe box: a square inside a square joined at the corners, with a faint inner grid. It frames the particle stage and sits behind empty states at 7% white.
+
+**Logo.** The mark is the user's own: a cream (#efeae0) line-drawn two-peak mountain under an orange (#e0682f) sun dot, on a deep green (#1d3029) tile with a 7.5/32 corner radius and a cream outline. The wordmark is sentence-case "InterviewPrep AI" in Archivo at medium weight and normal width, in one colour. The mark's green and orange belong to the logo only and never enter the interface palette. The same mark is the favicon.
 
 ## Components
 
