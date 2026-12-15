@@ -6,3 +6,4 @@ dist
 *.log
 .claude/
 vite.config.js.timestamp-*
+.impeccable/
