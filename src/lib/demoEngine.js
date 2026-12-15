@@ -4,6 +4,8 @@
 
 import { SAMPLE_ANALYSIS, SAMPLE_RESUME } from './sampleData';
 import { CATEGORY_NAMES } from './constants';
+import * as A from './demoAnswers';
+import { listJoin, did, lowerFirst } from './demoAnswers';
 
 // ---------------------------------------------------------------- skills
 const SKILLS = {
@@ -268,11 +270,7 @@ export function matchLocal(analysis, jobDescription) {
 }
 
 // ---------------------------------------------------------------- questions
-/** ['a', 'b', 'c'] -> 'a, b and c' */
-export function listJoin(items) {
-  if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
+export { listJoin };
 
 const pick = (arr, i) => (arr.length ? arr[i % arr.length] : undefined);
 
@@ -297,15 +295,16 @@ function context(analysis, job) {
   };
 }
 
-// Each template: (ctx, i) => question fields. Sample answers stay honest:
-// they reuse resume facts and mark everything else with [ADD: ...].
+// Each template: (ctx, i) => question fields. Sample answers come from demoAnswers.js:
+// they reuse resume facts, state technical knowledge in full, and mark only
+// personal facts the resume lacks with [ADD: ...]. Depth follows ctx.difficulty.
 const T = {
   'Personal Introduction': [
     (c) => ({
       question: 'Tell me about yourself.',
       resumeReference: 'Summary and career path',
       whyAsked: 'The interviewer wants a two-minute story that connects your background to this role and sets the agenda for the rest of the interview.',
-      sampleAnswer: `I'm a ${c.role}${c.years ? ` with about ${c.years} years of experience` : ''}, currently at ${c.company}. My strongest areas are ${listJoin(c.skills.slice(0, 3))}. Recently, ${did(c.highlights[0].h)}. ${c.prevCompany ? `Before that I worked at ${c.prevCompany}, where I [ADD: one result you're proud of]. ` : ''}I'm now looking for a ${c.target} role where I can [ADD: what you want to do next], which is why this position at ${c.targetCompany} stood out to me.`,
+      sampleAnswer: A.introTell(c),
       keyPoints: ['Present → past → future structure', 'One or two quantified highlights', 'A clear link to this specific role', 'Keep it under two minutes'],
       mistakesToAvoid: ['Reciting your resume line by line', 'Starting from childhood or school', 'Ending without saying why you want this role'],
       followUps: ['What are you most proud of in your current role?', 'Why are you looking to move now?'],
@@ -314,7 +313,7 @@ const T = {
       question: `Walk me through your career so far. How did you end up working with ${c.skills[0]}?`,
       resumeReference: `Skills: ${c.skills[0]}`,
       whyAsked: 'Tests whether your career has a coherent narrative and whether your choices were deliberate.',
-      sampleAnswer: `${c.education ? `I studied ${c.education.degree}${c.education.institution ? ` at ${c.education.institution}` : ''}, ` : ''}and I got into ${c.skills[0]} through [ADD: how you first started using it]. At ${c.company} it became central to my work: ${did(c.highlights[0].h)}. Each move I've made has been toward [ADD: the theme of your career, e.g. owning bigger systems], and ${c.target} is the natural next step.`,
+      sampleAnswer: A.introCareer(c),
       keyPoints: ['A clear thread that connects your roles', 'Why each move made sense', 'Where you are heading next'],
       mistakesToAvoid: ['Making moves sound accidental', 'Speaking negatively about past employers'],
       followUps: ['What would you do differently in your career?', 'Which role taught you the most?'],
@@ -323,7 +322,7 @@ const T = {
       question: 'What three words would your teammates use to describe you, and why?',
       resumeReference: 'General',
       whyAsked: 'Checks self-awareness and whether your claimed traits have real evidence behind them.',
-      sampleAnswer: `I think they'd say [ADD: trait 1], [ADD: trait 2] and [ADD: trait 3]. For example, at ${c.company}, ${did(c.highlights[Math.min(1, c.highlights.length - 1)].h)} which needed [ADD: how one trait showed up]. [ADD: a short example for a second trait].`,
+      sampleAnswer: A.introTraits(c),
       keyPoints: ['Pick traits relevant to the role', 'Back each with a quick example', 'Stay authentic'],
       mistakesToAvoid: ['Generic words like "hardworking" with no proof', 'Listing traits without examples'],
       followUps: ['What would your manager say is your biggest area for growth?'],
@@ -334,7 +333,7 @@ const T = {
       question: `Why do you want to work at ${c.targetCompany} as a ${c.target}?`,
       resumeReference: 'Job description',
       whyAsked: 'Assesses motivation, research and whether you are likely to stay and succeed.',
-      sampleAnswer: `Two reasons. First, the role lines up with what I do best: ${c.skills.slice(0, 2).join(' and ')}. For example, ${did(c.highlights[0].h)}. Second, I'm drawn to [ADD: something specific about the company: product, mission, engineering culture]. I want to grow toward [ADD: your goal], and this role gives me [ADD: the opportunity it offers].`,
+      sampleAnswer: A.hrWhy(c),
       keyPoints: ['Specific research about the company', 'Fit between your strengths and the role', 'What you want to learn'],
       mistakesToAvoid: ['Talking only about salary or perks', 'Generic praise that fits any company'],
       followUps: ['What do you know about our product?', 'Where else are you interviewing?'],
@@ -343,7 +342,7 @@ const T = {
       question: 'What are your greatest strength and your biggest weakness?',
       resumeReference: `Strong skills: ${c.skills.slice(0, 2).join(', ')}`,
       whyAsked: 'Checks self-awareness and honesty, and whether your weakness is a deal-breaker for the role.',
-      sampleAnswer: `My greatest strength is ${c.skills[0]}: for example, ${did(c.highlights[0].h)}. A weakness I'm working on is [ADD: a real but non-critical weakness]. To address it I've been [ADD: concrete steps you are taking], and I've already seen [ADD: early progress].`,
+      sampleAnswer: A.hrStrengthWeakness(c),
       keyPoints: ['A strength with evidence', 'A real weakness, not a disguised strength', 'Concrete steps to improve'],
       mistakesToAvoid: ['"I\'m a perfectionist" clichés', 'A weakness that is core to the job'],
       followUps: ['Can you give an example where that weakness hurt you?'],
@@ -352,7 +351,7 @@ const T = {
       question: 'Where do you see yourself in five years?',
       resumeReference: 'Career path',
       whyAsked: 'Checks ambition and whether your goals align with what this role can offer.',
-      sampleAnswer: `In five years I'd like to be [ADD: your goal, e.g. a senior engineer owning a product area]. I've already started down that path at ${c.company}, where ${did(c.highlights[0].h)}. In a ${c.target} role I'd focus on deepening ${c.skills[0]} and taking on [ADD: responsibility you want].`,
+      sampleAnswer: A.hrFiveYears(c),
       keyPoints: ['Realistic, role-related goals', 'Link to the growth this role offers', 'Commitment to the company'],
       mistakesToAvoid: ['Saying you want the interviewer\'s job', 'Goals unrelated to the role'],
       followUps: ['What skills do you need to build to get there?'],
@@ -361,16 +360,16 @@ const T = {
       question: `Why are you looking to leave ${c.company}?`,
       resumeReference: `Experience: ${c.company}`,
       whyAsked: 'Looks for red flags and whether your reasons will repeat here.',
-      sampleAnswer: `I've learned a lot at ${c.company}: ${did(c.highlights[0].h)}. I'm looking for [ADD: the honest, forward-looking reason, e.g. larger scale or a product focus] and this ${c.target} role offers exactly that.`,
+      sampleAnswer: A.hrLeave(c),
       keyPoints: ['Stay positive about your current employer', 'Focus on what you are moving toward', 'Keep it short'],
       mistakesToAvoid: ['Complaining about your manager or pay', 'Long explanations that sound defensive'],
       followUps: ['What would make you stay at your current company?'],
     }),
-    () => ({
+    (c) => ({
       question: 'What are your salary expectations?',
       resumeReference: 'General',
       whyAsked: 'Checks whether expectations fit the budget and how well you negotiate.',
-      sampleAnswer: `Based on my research for this role and level in [ADD: city or market], and my experience, I'm looking for a range of [ADD: your researched range]. I'm open to discussing the full package, including [ADD: what matters to you, e.g. learning budget or flexibility].`,
+      sampleAnswer: A.hrSalary(c),
       keyPoints: ['Give a researched range', 'Mention flexibility on the full package', 'Stay confident'],
       mistakesToAvoid: ['Naming a number with no research', 'Refusing to answer at all'],
       followUps: ['What is your current notice period?'],
@@ -383,7 +382,7 @@ const T = {
         question: `How would you explain the core concepts of ${s} to a new team member, and what are its main trade-offs?`,
         resumeReference: `Skills: ${s}`,
         whyAsked: `Tests depth of understanding of ${s} beyond surface use, and your ability to communicate it.`,
-        sampleAnswer: `I'd start with the problem ${s} solves: [ADD: the core purpose]. The key concepts are [ADD: 2–3 core concepts]. In my work at ${c.company} I used it to [ADD: how you used ${s}]. The main trade-offs are [ADD: a strength] versus [ADD: a limitation], so I'd pick it when [ADD: when it fits] and avoid it when [ADD: when it doesn't].`,
+        sampleAnswer: A.techConcepts(c, s),
         keyPoints: ['Purpose before features', 'Correct terminology', 'An honest trade-off', 'A real usage example'],
         mistakesToAvoid: ['Memorized definitions with no context', 'Claiming it has no downsides'],
         followUps: [`What's an alternative to ${s} and when would you choose it?`, `What's the hardest bug you hit with ${s}?`],
@@ -395,7 +394,7 @@ const T = {
         question: `Describe a performance or scalability problem you solved using ${s}. How did you find the bottleneck?`,
         resumeReference: `Skills: ${s}`,
         whyAsked: 'Tests hands-on debugging, measurement and optimization skills.',
-        sampleAnswer: `At ${c.company}, [ADD: the symptom, e.g. slow page or API]. I measured it with [ADD: tool or method] and found the bottleneck was [ADD: root cause]. Using ${s}, I [ADD: the fix]. ${/\d/.test(c.highlights[0].h) ? `The result: ${did(c.highlights[0].h)}.` : 'The result was [ADD: measurable improvement].'}`,
+        sampleAnswer: A.techPerf(c, s),
         keyPoints: ['Measure before optimizing', 'Clear root cause', 'Quantified result', 'What you would monitor afterwards'],
         mistakesToAvoid: ['Guessing at causes without data', 'No numbers in the result'],
         followUps: ['How did you verify the fix in production?', 'What would you do if traffic grew 10x?'],
@@ -407,7 +406,7 @@ const T = {
         question: `What best practices do you follow for testing and code quality when working with ${s}?`,
         resumeReference: `Skills: ${s}`,
         whyAsked: 'Shows whether you build maintainable, reliable software rather than just working code.',
-        sampleAnswer: `I follow [ADD: your testing approach, e.g. unit tests for logic, integration tests for APIs]. With ${s}, specifically I [ADD: practice]. In code review I look for [ADD: what you check]. ${c.highlights.find((h) => /test|coverage|review/i.test(h.h)) ? `For example, ${lowerFirst(c.highlights.find((h) => /test|coverage|review/i.test(h.h)).h)}.` : '[ADD: an example where testing caught a real issue].'}`,
+        sampleAnswer: A.techTesting(c, s),
         keyPoints: ['Testing pyramid awareness', 'Code review habits', 'A concrete example'],
         mistakesToAvoid: ['Saying "QA handles testing"', 'Listing tools without describing practice'],
         followUps: ['How do you decide what not to test?', 'How do you handle flaky tests?'],
@@ -417,7 +416,7 @@ const T = {
       question: `How would you design a system for ${c.target === 'this role' ? 'a feature you recently built' : `a core feature a ${c.target} would own`}? Walk me through your architecture choices.`,
       resumeReference: 'Target role',
       whyAsked: 'Tests system design thinking: requirements, components, data flow and trade-offs.',
-      sampleAnswer: `I'd start by clarifying requirements: [ADD: users, scale, latency]. Then I'd outline the components: [ADD: frontend, API, data store, cache, queue]. I'd choose ${c.skills.slice(0, 2).join(' and ')} because [ADD: reasons], similar to how I [ADD: related experience at ${c.company}]. Key trade-offs are [ADD: consistency vs. speed, cost vs. complexity], and I'd monitor [ADD: metrics].`,
+      sampleAnswer: A.techDesign(c),
       keyPoints: ['Clarify requirements first', 'Draw the data flow', 'Explain trade-offs', 'Mention failure handling and monitoring'],
       mistakesToAvoid: ['Jumping into tech choices before requirements', 'Ignoring failure cases'],
       followUps: ['Where is the single point of failure?', 'How would you handle 10x traffic?'],
@@ -428,7 +427,7 @@ const T = {
         question: `What's something about ${s} that you learned the hard way?`,
         resumeReference: `Skills: ${s}`,
         whyAsked: 'Separates real hands-on experience from tutorial knowledge.',
-        sampleAnswer: `With ${s}, I once [ADD: the mistake or surprise]. It caused [ADD: the impact]. I fixed it by [ADD: the fix], and since then I always [ADD: the lesson or practice].`,
+        sampleAnswer: A.techHardWay(c, s),
         keyPoints: ['A specific incident', 'The underlying technical reason', 'The lasting lesson'],
         mistakesToAvoid: ['Saying you never hit problems', 'A vague story with no technical detail'],
         followUps: ['How did you share that lesson with your team?'],
@@ -442,7 +441,7 @@ const T = {
         question: `Your resume says: "${h.h}". Walk me through exactly how you did that.`,
         resumeReference: `${h.role}${h.company ? ` at ${h.company}` : ''}`,
         whyAsked: 'Interviewers verify headline claims and check how much of the work was personally yours.',
-        sampleAnswer: `At ${h.company || 'that company'}, [ADD: the situation and why it mattered]. My part was [ADD: your specific responsibility]. I [ADD: the 2–3 key steps you took]. ${/\d/.test(h.h) ? `That's how we got to the result on my resume: ${did(h.h)}.` : 'The result was [ADD: a measurable outcome].'} I measured it using [ADD: how you measured it].`,
+        sampleAnswer: A.resWalk(c, h),
         keyPoints: ['Your individual contribution, using "I"', 'The steps, not just the outcome', 'How the result was measured'],
         mistakesToAvoid: ['Saying "we" for everything', 'Being unable to explain the numbers'],
         followUps: ['What would you do differently now?', 'Who else was involved and what did they do?'],
@@ -454,7 +453,7 @@ const T = {
         question: `What was the hardest part of this: "${h.h}"?`,
         resumeReference: `${h.role}${h.company ? ` at ${h.company}` : ''}`,
         whyAsked: 'Probes depth of involvement and how you handle obstacles.',
-        sampleAnswer: `The hardest part was [ADD: the main obstacle: technical, people or time]. I handled it by [ADD: what you did]. Looking back, it taught me [ADD: lesson], which I've applied since.`,
+        sampleAnswer: A.resHardest(c, h),
         keyPoints: ['A real obstacle', 'Your specific response', 'What you learned'],
         mistakesToAvoid: ['Saying it was easy', 'Blaming others for the difficulty'],
         followUps: ['How did you keep stakeholders informed?'],
@@ -464,7 +463,7 @@ const T = {
       question: c.prevCompany ? `Why did you move from ${c.prevCompany} to ${c.company}?` : `What made you choose ${c.company}?`,
       resumeReference: 'Career transitions',
       whyAsked: 'Checks the reasoning behind your career decisions and looks for patterns.',
-      sampleAnswer: `${c.prevCompany ? `At ${c.prevCompany} I learned [ADD: what you learned]. ` : ''}I joined ${c.company} because [ADD: the real, positive reason]. It's worked out well: ${did(c.highlights[0].h)}.`,
+      sampleAnswer: A.resMove(c),
       keyPoints: ['A forward-looking reason', 'What you gained from each step', 'Evidence the move paid off'],
       mistakesToAvoid: ['Negativity about past employers', 'Sounding like you chase titles only'],
       followUps: ['Would you go back to your previous company?'],
@@ -473,9 +472,7 @@ const T = {
       question: c.cert ? `You hold "${c.cert}". How have you applied it in real work?` : 'How do you keep your skills current?',
       resumeReference: c.cert ? `Certification: ${c.cert}` : 'General',
       whyAsked: 'Checks whether certifications and learning translate into practice.',
-      sampleAnswer: c.cert
-        ? `I earned it because [ADD: why you pursued it]. Since then I've applied it at ${c.company} by [ADD: a concrete application]. The most useful thing it taught me was [ADD: specific concept].`
-        : `I [ADD: your learning habits, e.g. side projects, courses, reading]. Most recently I learned [ADD: a skill] and applied it to [ADD: where].`,
+      sampleAnswer: A.resCert(c),
       keyPoints: ['Concrete application', 'Specific knowledge gained', 'Ongoing learning habits'],
       mistakesToAvoid: ['Treating certificates as proof by themselves'],
       followUps: ['What are you learning right now?'],
@@ -484,7 +481,7 @@ const T = {
       question: c.observations[0] ? `I noticed: ${lowerFirst(c.observations[0])}. Can you tell me more?` : 'Is there anything on your resume you would like to explain further?',
       resumeReference: 'Career observations',
       whyAsked: 'Interviewers address anything unusual early to rule out concerns.',
-      sampleAnswer: `Sure. [ADD: honest, concise context]. What I took from that period is [ADD: lesson or growth], and it's part of why I'm well prepared for a ${c.target} role.`,
+      sampleAnswer: A.resObservation(c),
       keyPoints: ['Brief, honest context', 'Focus on growth', 'Bring it back to the role'],
       mistakesToAvoid: ['Over-explaining or sounding defensive'],
       followUps: ['What did you do during that time to stay sharp?'],
@@ -497,7 +494,7 @@ const T = {
         question: `Tell me about ${p.name}. What problem did it solve, and what was your role?`,
         resumeReference: `Project: ${p.name}`,
         whyAsked: 'Projects show initiative and how you think end to end.',
-        sampleAnswer: `${p.name} ${p.description ? `is ${lowerFirst(p.description)}` : 'is [ADD: a one-line description]'}. I built it because [ADD: the problem or motivation]. I was responsible for [ADD: your scope]${p.tech.length ? ` and used ${listJoin(p.tech.slice(0, 4))}` : ''}. The outcome was [ADD: users, results or what you learned].`,
+        sampleAnswer: A.projTell(c, p),
         keyPoints: ['The problem first', 'Your exact role', 'Tech choices and why', 'Outcome or learning'],
         mistakesToAvoid: ['Listing technologies without reasons', 'No result or reflection'],
         followUps: ['What would you change if you rebuilt it?', 'How did you test it?'],
@@ -510,7 +507,7 @@ const T = {
         question: `In ${p.name}, why did you choose ${t}? What alternatives did you consider?`,
         resumeReference: `Project: ${p.name}`,
         whyAsked: 'Tests whether your technical decisions were deliberate and well reasoned.',
-        sampleAnswer: `I chose ${t} because [ADD: the main reasons, e.g. team familiarity, ecosystem, performance]. I considered [ADD: alternative] but it [ADD: why it fit less well]. In hindsight, [ADD: whether you'd make the same choice and why].`,
+        sampleAnswer: A.projChoice(c, p, t),
         keyPoints: ['Requirements drove the choice', 'At least one real alternative', 'Honest hindsight'],
         mistakesToAvoid: ['"It\'s what I knew" as the only reason'],
         followUps: [`What limitations of ${t} did you hit?`],
@@ -522,7 +519,7 @@ const T = {
         question: `What was the biggest technical challenge in ${p.name}, and how did you solve it?`,
         resumeReference: `Project: ${p.name}`,
         whyAsked: 'Shows problem-solving under real constraints.',
-        sampleAnswer: `The biggest challenge was [ADD: the challenge]. I first tried [ADD: first approach], which didn't work because [ADD: reason]. I then [ADD: final solution]. The result was [ADD: outcome].`,
+        sampleAnswer: A.projChallenge(c, p),
         keyPoints: ['A specific technical challenge', 'Iteration: what failed first', 'Why the final solution worked'],
         mistakesToAvoid: ['A generic challenge like "time management"'],
         followUps: ['How would this approach hold up at larger scale?'],
@@ -534,7 +531,7 @@ const T = {
         question: `If ${p.name} suddenly had 100 times more users, what would break first?`,
         resumeReference: `Project: ${p.name}`,
         whyAsked: 'Tests scalability thinking using a system you know well.',
-        sampleAnswer: `The first thing to break would probably be [ADD: bottleneck, e.g. database writes or a single server]. I'd address it by [ADD: caching, horizontal scaling, queueing, indexing]. I'd also add [ADD: monitoring/alerting] so we'd see problems before users do.`,
+        sampleAnswer: A.projScale(c, p),
         keyPoints: ['Identify the real bottleneck', 'Prioritized fixes', 'Monitoring'],
         mistakesToAvoid: ['Saying "just add more servers" without detail'],
         followUps: ['How would you load-test it?'],
@@ -546,7 +543,7 @@ const T = {
       question: 'Tell me about a time you had a conflict with a teammate. How did you handle it?',
       resumeReference: `Experience: ${c.company}`,
       whyAsked: 'Assesses emotional maturity and how you work through disagreements.',
-      sampleAnswer: `At ${c.company}, [ADD: the situation and the disagreement]. My goal was to [ADD: task]. I set up a one-on-one, listened to their concerns, and [ADD: what you did to resolve it]. In the end [ADD: the result], and we [ADD: how the relationship improved].`,
+      sampleAnswer: A.behConflict(c),
       keyPoints: ['STAR structure', 'Empathy and listening', 'A constructive resolution', 'What you learned'],
       mistakesToAvoid: ['Making the other person the villain', 'A story where nothing was resolved'],
       followUps: ['What would you do if they still disagreed?'],
@@ -555,7 +552,7 @@ const T = {
       question: 'Describe a time you failed or made a significant mistake.',
       resumeReference: 'General',
       whyAsked: 'Tests accountability and ability to learn.',
-      sampleAnswer: `At ${c.company}, I [ADD: the mistake]. It led to [ADD: the impact]. I owned it immediately by [ADD: what you did], fixed it by [ADD: the fix], and put in place [ADD: the process change] so it wouldn't happen again.`,
+      sampleAnswer: A.behFail(c),
       keyPoints: ['A real mistake', 'Ownership', 'Fix and prevention', 'Lesson learned'],
       mistakesToAvoid: ['A fake failure that is really a success', 'Blaming others'],
       followUps: ['How did your manager react?'],
@@ -566,26 +563,26 @@ const T = {
         question: `Tell me about a time you went beyond your role. Was "${h.h}" an example?`,
         resumeReference: `${h.role}${h.company ? ` at ${h.company}` : ''}`,
         whyAsked: 'Looks for ownership and initiative.',
-        sampleAnswer: `Yes. [ADD: the situation that made it necessary]. It wasn't strictly my responsibility, but I [ADD: what you did and why]. ${/\d/.test(h.h) ? `The result: ${did(h.h)}.` : 'The result was [ADD: outcome].'}`,
+        sampleAnswer: A.behBeyond(c, h),
         keyPoints: ['Why you stepped up', 'Specific actions', 'Measurable impact'],
         mistakesToAvoid: ['Implying your team was incompetent'],
         followUps: ['How did you balance it with your regular work?'],
       };
     },
-    () => ({
+    (c) => ({
       question: 'Tell me about a time you had to meet a very tight deadline.',
       resumeReference: 'General',
       whyAsked: 'Tests prioritization and performance under pressure.',
-      sampleAnswer: `[ADD: situation and deadline]. I broke the work down, cut scope to [ADD: what you prioritized], and [ADD: how you communicated with stakeholders]. We delivered [ADD: result], and afterwards I [ADD: what you improved].`,
+      sampleAnswer: A.behDeadline(c),
       keyPoints: ['Prioritization', 'Communication', 'Result', 'Reflection'],
       mistakesToAvoid: ['Glorifying overwork as the only strategy'],
       followUps: ['What did you decide not to do?'],
     }),
-    () => ({
+    (c) => ({
       question: 'Describe a time you received critical feedback. What did you do with it?',
       resumeReference: 'General',
       whyAsked: 'Assesses coachability and growth mindset.',
-      sampleAnswer: `My [ADD: manager/peer] told me [ADD: the feedback]. At first [ADD: honest reaction], but I [ADD: steps taken]. Within [ADD: time], [ADD: measurable improvement].`,
+      sampleAnswer: A.behFeedback(c),
       keyPoints: ['Real feedback', 'Action taken', 'Visible improvement'],
       mistakesToAvoid: ['Feedback that is a disguised compliment'],
       followUps: ['What feedback are you working on now?'],
@@ -596,25 +593,25 @@ const T = {
       question: `Imagine you join as a ${c.target} and find the codebase or process has no documentation. What do you do in your first 30 days?`,
       resumeReference: 'Target role',
       whyAsked: 'Tests how you ramp up, prioritize and create leverage in a new team.',
-      sampleAnswer: `First I'd learn by doing: pick small tasks to understand the system, and talk to the people who know it best. I'd document as I learn, starting with [ADD: the most painful gap]. By day 30 I'd aim to [ADD: concrete goal]. I did something similar at ${c.company} when [ADD: related example].`,
+      sampleAnswer: A.scen30Days(c),
       keyPoints: ['Learn before changing', 'Relationships', 'Quick wins', 'A 30-day goal'],
       mistakesToAvoid: ['Proposing a rewrite on day one'],
       followUps: ['How would you get buy-in for documentation time?'],
     }),
-    () => ({
+    (c) => ({
       question: 'A critical production issue hits on Friday evening and your lead is unreachable. What do you do?',
       resumeReference: 'General',
       whyAsked: 'Tests judgement, ownership and communication under pressure.',
-      sampleAnswer: `I'd assess impact first: who is affected and how badly. Then stabilize: roll back or apply a safe mitigation. I'd communicate in the incident channel with what I know, what I'm doing, and when I'll update next. Afterwards, I'd write a blameless post-mortem. [ADD: a real incident you handled, if any].`,
+      sampleAnswer: A.scenIncident(c),
       keyPoints: ['Assess impact', 'Mitigate before root-causing', 'Communicate clearly', 'Post-mortem'],
       mistakesToAvoid: ['Waiting for permission while users suffer', 'Risky fixes without a rollback plan'],
       followUps: ['When would you escalate further?'],
     }),
-    () => ({
+    (c) => ({
       question: 'Your product manager asks for a feature by next week that you estimate needs three weeks. How do you respond?',
       resumeReference: 'General',
       whyAsked: 'Tests negotiation, estimation and stakeholder management.',
-      sampleAnswer: `I'd explain the estimate and what drives it, then offer options: a smaller version by next week, the full version in three weeks, or more people on it. I'd ask what's driving the date to find the real must-haves. [ADD: an example where you negotiated scope].`,
+      sampleAnswer: A.scenDeadline(c),
       keyPoints: ['Transparency', 'Options, not just "no"', 'Understand the real deadline driver'],
       mistakesToAvoid: ['Agreeing and then missing the date silently'],
       followUps: ['What if they insist on the full scope?'],
@@ -623,18 +620,18 @@ const T = {
       question: `You disagree with a senior engineer's technical decision on ${c.skills[0]}. What do you do?`,
       resumeReference: `Skills: ${c.skills[0]}`,
       whyAsked: 'Tests how you influence without authority.',
-      sampleAnswer: `I'd first make sure I understand their reasoning. Then I'd bring data: [ADD: benchmarks, prototype, examples]. I'd raise it privately or in a design review, framed around the goal we share. If we still disagree, I'd commit to the decision and document the risk.`,
+      sampleAnswer: A.scenDisagree(c),
       keyPoints: ['Seek to understand', 'Data over opinion', 'Disagree and commit'],
       mistakesToAvoid: ['Going around them', 'Staying silent about real risks'],
       followUps: ['Tell me about a time this actually happened.'],
     }),
   ],
   'Problem-Solving': [
-    () => ({
+    (c) => ({
       question: 'Walk me through how you debug an issue you have never seen before.',
       resumeReference: 'General',
       whyAsked: 'Assesses structured thinking and persistence.',
-      sampleAnswer: `I reproduce it first, then narrow it down: check logs and recent changes, form a hypothesis, and test it with the smallest change possible. I binary-search through the system until I find the cause. For example, [ADD: a real debugging story].`,
+      sampleAnswer: A.psDebug(c),
       keyPoints: ['Reproduce', 'Hypothesize and test', 'Narrow the search space', 'Prevent recurrence'],
       mistakesToAvoid: ['Random changes until something works'],
       followUps: ['When do you ask for help?'],
@@ -643,16 +640,16 @@ const T = {
       question: `How would you estimate how many requests per second a service like ${c.projects[0]?.name || 'your main project'} needs to handle at peak?`,
       resumeReference: `Project: ${c.projects[0]?.name || 'General'}`,
       whyAsked: 'Tests estimation and back-of-the-envelope reasoning.',
-      sampleAnswer: `I'd start from users: [ADD: daily active users], times actions per user per day, divided by seconds in a day, then multiply by a peak factor of around 3–5x. That gives roughly [ADD: your estimate]. I'd sanity-check it against [ADD: real metrics you've seen].`,
+      sampleAnswer: A.psEstimate(c, c.projects[0]?.name || 'your main project'),
       keyPoints: ['State assumptions', 'Simple arithmetic', 'Peak factor', 'Sanity check'],
       mistakesToAvoid: ['Refusing to estimate without data'],
       followUps: ['How would you size the database for that?'],
     }),
-    () => ({
+    (c) => ({
       question: 'How do you approach a large task when the requirements are unclear?',
       resumeReference: 'General',
       whyAsked: 'Tests how you handle ambiguity.',
-      sampleAnswer: `I ask clarifying questions about the goal and constraints, write down assumptions, and share a short plan for feedback. I'd build a thin slice first to validate direction. [ADD: example of a time you did this].`,
+      sampleAnswer: A.psAmbiguity(c),
       keyPoints: ['Clarify goals', 'Write down assumptions', 'Iterate in small slices'],
       mistakesToAvoid: ['Building for weeks without feedback'],
       followUps: ['What if stakeholders disagree on the goal?'],
@@ -661,7 +658,7 @@ const T = {
       question: `Users report that a feature built with ${c.skills[0]} is slow, but only sometimes. How do you investigate?`,
       resumeReference: `Skills: ${c.skills[0]}`,
       whyAsked: 'Tests debugging of intermittent, real-world problems.',
-      sampleAnswer: `I'd look for patterns: time of day, user segment, data size, region. I'd add tracing or check existing metrics for latency percentiles, not just averages. Likely suspects are [ADD: caching misses, slow queries, cold starts]. I'd confirm with data before fixing. [ADD: a similar issue you've solved].`,
+      sampleAnswer: A.psIntermittent(c, c.skills[0]),
       keyPoints: ['Find the pattern', 'p95/p99 latency', 'Hypothesis with data', 'Verify the fix'],
       mistakesToAvoid: ['Optimizing the wrong thing without measurement'],
       followUps: ['What monitoring would you add afterwards?'],
@@ -674,35 +671,35 @@ const T = {
         question: m ? `Your resume mentions: "${m.h}". How did you approach that?` : 'Tell me about a time you helped a teammate grow.',
         resumeReference: m ? `${m.role} at ${m.company}` : 'General',
         whyAsked: 'Looks for leadership potential and how you multiply the team\'s impact.',
-        sampleAnswer: `${m ? `At ${m.company}, ` : ''}[ADD: the situation and who you helped]. I [ADD: your approach, e.g. pairing, regular 1:1s, giving ownership]. The outcome was [ADD: how they or the team improved].`,
+        sampleAnswer: A.leadMentor(c, m),
         keyPoints: ['A specific person or team', 'Your approach', 'A visible outcome'],
         mistakesToAvoid: ['Sounding condescending about junior colleagues'],
         followUps: ['How do you give difficult feedback?'],
       };
     },
-    () => ({
+    (c) => ({
       question: 'Tell me about a time you influenced a decision without formal authority.',
       resumeReference: 'General',
       whyAsked: 'Tests influence, communication and persuasion.',
-      sampleAnswer: `[ADD: situation]. I gathered [ADD: data or prototype], met the key stakeholders one-on-one to understand their concerns, and presented [ADD: the proposal]. The team adopted it and [ADD: result].`,
+      sampleAnswer: A.leadInfluence(c),
       keyPoints: ['Data and empathy', 'Stakeholder mapping', 'Result'],
       mistakesToAvoid: ['Forcing a decision through'],
       followUps: ['What if it had been rejected?'],
     }),
-    () => ({
+    (c) => ({
       question: 'How do you work with people from other functions, like design, product or sales?',
       resumeReference: 'General',
       whyAsked: 'Tests collaboration across teams.',
-      sampleAnswer: `I try to understand their goals and constraints early. For example, [ADD: a cross-functional example]. I keep them updated, explain technical trade-offs in plain language, and ask for feedback early.`,
+      sampleAnswer: A.leadCross(c),
       keyPoints: ['Shared goals', 'Plain-language communication', 'Early feedback'],
       mistakesToAvoid: ['Treating other functions as obstacles'],
       followUps: ['Describe a disagreement with a product manager.'],
     }),
-    () => ({
+    (c) => ({
       question: 'Describe a time your team was struggling. What did you do?',
       resumeReference: 'General',
       whyAsked: 'Looks for ownership of team outcomes, not just your own tasks.',
-      sampleAnswer: `[ADD: what was going wrong, e.g. missed sprint goals]. I [ADD: what you noticed and did, e.g. proposed a retro, took on blocking work]. Over [ADD: time], [ADD: measurable improvement].`,
+      sampleAnswer: A.leadStruggle(c),
       keyPoints: ['Diagnosis', 'Action beyond your own tasks', 'Result'],
       mistakesToAvoid: ['Blaming teammates'],
       followUps: ['What did you learn about team dynamics?'],
@@ -713,7 +710,7 @@ const T = {
       question: `Why should we hire you over other candidates for this ${c.target} role?`,
       resumeReference: 'Overall profile',
       whyAsked: 'Tests whether you can summarize your unique value confidently.',
-      sampleAnswer: `I bring three things. First, strong ${c.skills[0]} experience: ${did(c.highlights[0].h)}. Second, [ADD: second differentiator]. Third, [ADD: a trait or experience specific to this role]. I can contribute quickly in [ADD: area] while growing into [ADD: area].`,
+      sampleAnswer: A.trickyHire(c),
       keyPoints: ['Two or three differentiators', 'Evidence for each', 'Tie to the role\'s needs'],
       mistakesToAvoid: ['Putting other candidates down', 'Generic claims with no evidence'],
       followUps: ['What would you do in your first 90 days?'],
@@ -724,35 +721,35 @@ const T = {
         question: miss ? `This role needs ${miss}, which isn't on your resume. How would you handle that?` : 'What is something important for this role that you have not done yet?',
         resumeReference: miss ? `Missing skill: ${miss}` : 'Job description',
         whyAsked: 'Tests honesty about gaps and your ability to learn fast.',
-        sampleAnswer: `${miss ? `You're right, I haven't used ${miss} in production.` : 'One gap is [ADD: the gap].'} What I do have is [ADD: closest related experience, e.g. ${c.skills[0]}]. I've already started [ADD: learning steps], and when I learned ${c.skills[1] || c.skills[0]} I was productive within [ADD: time frame].`,
+        sampleAnswer: A.trickyGap(c, miss),
         keyPoints: ['Admit the gap honestly', 'Related experience', 'A concrete learning plan', 'A track record of learning fast'],
         mistakesToAvoid: ['Bluffing experience you don\'t have'],
         followUps: ['How long would it take you to be productive?'],
       };
     },
-    () => ({
+    (c) => ({
       question: 'What would you do if you got this job and realized in three months that it wasn\'t what you expected?',
       resumeReference: 'General',
       whyAsked: 'Tests commitment and maturity.',
-      sampleAnswer: `I'd first talk to my manager to understand the gap between my expectations and reality, and look for ways to align the role with where I add most value. I'd give it a fair chance and focus on delivering. [ADD: an example where you adapted to a role change].`,
+      sampleAnswer: A.trickyExpectations(c),
       keyPoints: ['Communication', 'Adaptability', 'Commitment'],
       mistakesToAvoid: ['Saying you would just leave'],
       followUps: ['What expectations do you have of this role?'],
     }),
-    () => ({
+    (c) => ({
       question: 'Tell me about a decision you made that turned out to be wrong.',
       resumeReference: 'General',
       whyAsked: 'Tests self-awareness and decision-making under uncertainty.',
-      sampleAnswer: `I [ADD: decision] based on [ADD: the information at the time]. It turned out [ADD: what went wrong]. I [ADD: how you corrected course], and now I [ADD: how you make similar decisions differently].`,
+      sampleAnswer: A.trickyWrong(c),
       keyPoints: ['Reasonable decision at the time', 'Correction', 'Changed approach'],
       mistakesToAvoid: ['Claiming you are never wrong'],
       followUps: ['How do you decide when to reverse a decision?'],
     }),
-    () => ({
+    (c) => ({
       question: 'Do you have any questions for us?',
       resumeReference: 'General',
       whyAsked: 'Shows curiosity, preparation and what you care about.',
-      sampleAnswer: `Yes, a few. What does success look like in the first six months for this role? What are the biggest challenges the team is facing right now? And how do you support growth, for example [ADD: something you care about, like mentoring or conference budgets]?`,
+      sampleAnswer: A.trickyQuestions(c),
       keyPoints: ['Two or three thoughtful questions', 'About the role, team and growth'],
       mistakesToAvoid: ['Saying "No, I think you covered everything"', 'Asking only about perks'],
       followUps: [],
@@ -760,28 +757,44 @@ const T = {
   ],
 };
 
-const VERB_RE = /^(built|led|wrote|ran|made|cut|grew|drove|won|set|took|taught|sold|kept|brought|built|spoke|oversaw|grew|began|rebuilt|shipped|\w+ed)\b/i;
-/** Turns a resume bullet into first-person speech: "Built X" -> "I built X". */
-function did(s = '') {
-  const t = lowerFirst(s);
-  return VERB_RE.test(s.trim()) ? `I ${t}` : t;
-}
-
-function lowerFirst(s = '') {
-  const t = s.replace(/\.$/, '');
-  return t && /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
-}
-
 let localId = 0;
 const nid = () => `d_${Date.now().toString(36)}_${(localId++).toString(36)}`;
 
+// Harder levels also get sharper key points and deeper follow-ups, so the whole
+// card (not only the sample answer) matches the level of the question.
+const DEEPER = {
+  Advanced: {
+    Technical: { point: 'Explains why it works (the mechanism), not only what to do', follow: 'What breaks first under failure or load, and how would you detect it?' },
+    'Project-Based': { point: 'Names the rejected alternative and the reason', follow: 'Which decision would you reverse today, and what did it cost you?' },
+    'Resume-Based': { point: 'Separates your contribution from the team\'s, with the baseline for the number', follow: 'What else changed at the time that could explain the result?' },
+    Behavioral: { point: 'Shows the root cause, not only the fix', follow: 'What would you do differently if the stakes had been twice as high?' },
+    'Scenario-Based': { point: 'States priorities and risks before the plan', follow: 'What would make you change your plan halfway through?' },
+    'Problem-Solving': { point: 'States assumptions and sanity-checks the result', follow: 'Which assumption is most likely to be wrong, and what happens if it is?' },
+    'Leadership & Teamwork': { point: 'Shows how the outcome outlasted your own involvement', follow: 'How did you know it worked, and what did you measure?' },
+    'Tricky Questions': { point: 'Acknowledges the substance before reframing', follow: 'What would your strongest critic say about that answer?' },
+  },
+  Expert: {
+    Technical: { point: 'Covers scale, operations and cost, not just correctness', follow: 'How would this change at 100x scale, and what would you monitor in production?' },
+    'Project-Based': { point: 'Reasons about scale, risk, rollout and operability', follow: 'How would you migrate it with no downtime, and who would operate it?' },
+    'Resume-Based': { point: 'Anticipates the hardest questions about the claim itself', follow: 'If this claim turned out to be overstated, where would the gap be?' },
+    Behavioral: { point: 'Includes the systemic fix and the organisational lesson', follow: 'How did this change how your team or company works?' },
+    'Scenario-Based': { point: 'Weighs one-way versus two-way decisions and communication to stakeholders', follow: 'What if two stakeholders with equal authority disagree on the plan?' },
+    'Problem-Solving': { point: 'Frames the problem, then reasons with numbers and explicit trade-offs', follow: 'How would you validate your estimate before committing resources to it?' },
+    'Leadership & Teamwork': { point: 'Shows judgement about people, incentives and long-term outcomes', follow: 'What would you do if the person you coached still did not improve?' },
+    'Tricky Questions': { point: 'Shows composure, self-awareness and a concrete plan', follow: 'What is the strongest argument against hiring you, and how would you answer it?' },
+  },
+};
+
 function build(category, difficulty, template, ctx, i) {
-  const q = template(ctx, i);
+  const q = template({ ...ctx, difficulty, category }, i);
+  const deeper = DEEPER[difficulty]?.[category];
   return {
     id: nid(),
     category,
     difficulty,
     ...q,
+    keyPoints: deeper ? [...(q.keyPoints || []), deeper.point] : q.keyPoints,
+    followUps: deeper ? [...(q.followUps || []), deeper.follow] : q.followUps,
     needsPersonalDetails: /\[ADD:/i.test(q.sampleAnswer),
   };
 }

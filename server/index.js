@@ -115,7 +115,7 @@ function normalizeQuestion(q, fallback = {}) {
 }
 
 /** Split `count` questions across categories evenly, then pack into batches of up to `size`. */
-function planBatches(categories, count, size = 10) {
+function planBatches(categories, count, size = 6) {
   const per = Math.floor(count / categories.length);
   let extra = count % categories.length;
   const slots = [];
@@ -214,7 +214,7 @@ app.post(
           angle: batches.length > 1 ? ANGLES[i % ANGLES.length] : '',
         }),
         schema: questionsSchema,
-        maxTokens: 12000,
+        maxTokens: 16000,
       })
     );
     const results = await runLimited(tasks, 3);
@@ -245,7 +245,7 @@ app.post(
     const out = await askJson({
       ...regenerateMessages({ ...req.body, resumeText, question }),
       schema: questionsSchema,
-      maxTokens: 3000,
+      maxTokens: 4000,
     });
     const q = out?.questions?.[0];
     if (!q) throw new Error('Could not regenerate this question.');
@@ -264,7 +264,7 @@ app.post(
     const ev = await askJson({
       ...evaluateMessages({ ...req.body, question, answer }),
       schema: evaluationSchema,
-      maxTokens: 2500,
+      maxTokens: 3500,
     });
     const c = (n) => Math.max(0, Math.min(10, Math.round(Number(n) || 0)));
     res.json({
