@@ -21,25 +21,24 @@ import { useApp } from '../context/AppContext';
 import { CATEGORIES } from '../lib/constants';
 import { useLoadDemo } from '../lib/demoLoader';
 
-/** The scorecard: one broadcast strip, not four floating tiles. */
+/** The stat row: four figures divided by hairlines, not four floating tiles. */
 function Scoreboard({ cells }) {
   return (
-    <div className="overflow-hidden rounded-lg bg-panel ring-1 ring-navy-100 shadow-card">
+    <div className="overflow-hidden rounded-lg bg-panel/90 ring-1 ring-white/[0.07] shadow-card">
       <div className="grid grid-cols-2 lg:grid-cols-4">
-        {cells.map(({ label, value, sub, accent, suffix }, i) => (
+        {cells.map(({ label, value, sub, suffix }, i) => (
           <div
             key={label}
             className={cx(
-              'relative px-5 py-4 animate-stamp',
-              i % 2 === 1 && 'border-l border-navy-100',
-              i >= 2 && 'border-t border-navy-100 lg:border-t-0',
+              'relative px-5 py-4 animate-focus',
+              i % 2 === 1 && 'border-l border-white/[0.08]',
+              i >= 2 && 'border-t border-white/[0.08] lg:border-t-0',
               i === 2 && 'lg:border-l'
             )}
             style={{ animationDelay: `${i * 70}ms` }}
           >
-            <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: accent }} />
-            <div className="caps text-xs font-bold text-navy-500">{label}</div>
-            <div className="mt-1 font-display text-4xl font-extrabold leading-none text-navy-900" style={{ fontStretch: '70%' }}>
+            <div className="caps text-[11px] text-navy-500">{label}</div>
+            <div className="mt-2 font-display text-4xl font-light leading-none text-navy-900" style={{ fontStretch: '112%' }}>
               <CountUp value={value} suffix={suffix} />
             </div>
             {sub && <div className="mt-1.5 text-xs text-navy-400">{sub}</div>}
@@ -53,8 +52,8 @@ function Scoreboard({ cells }) {
 function CardTitle({ icon: Icon, children, action }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-2">
-      <h2 className="caps flex items-center gap-2 font-display text-lg font-extrabold text-navy-900">
-        <Icon className="h-4 w-4 text-gold" />
+      <h2 className="caps flex items-center gap-2.5 font-display text-[17px] text-navy-900">
+        <Icon className="h-4 w-4 text-lumen" strokeWidth={1.75} />
         {children}
       </h2>
       {action}
@@ -72,16 +71,16 @@ function Onboarding() {
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8">
       <div className="relative">
-        <h2 className="caps font-display text-3xl font-extrabold text-navy-900">Let’s get you interview-ready</h2>
+        <h2 className="caps font-display text-[28px] leading-tight text-navy-900">Let’s get you interview-ready</h2>
         <p className="mt-1.5 max-w-xl text-navy-500">Three steps from resume to confident answers. Or explore everything instantly with sample data.</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {steps.map(([t, d, Icon, to], i) => (
-            <Link key={t} to={to} className="group rounded-md bg-navy-50 p-4 ring-1 ring-navy-100 transition hover:shadow-card hover:ring-brand-200">
+            <Link key={t} to={to} className="group rounded-sm bg-black/25 p-4 ring-1 ring-inset ring-white/[0.08] transition duration-300 hover:bg-white/[0.04] hover:ring-white/20">
               <div className="mb-3 flex items-center justify-between">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-soft text-brand-600 ring-1 ring-brand-100">
-                  <Icon className="h-4 w-4" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-sm text-lumen ring-1 ring-inset ring-white/15">
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
                 </div>
-                <span className="caps flex h-6 w-6 items-center justify-center rounded-sm bg-gold font-display text-sm font-extrabold text-ink">{i + 1}</span>
+                <span className="text-[13px] tabular-nums text-navy-400">0{i + 1}</span>
               </div>
               <div className="font-semibold text-navy-900">{t}</div>
               <div className="text-sm text-navy-500">{d}</div>
@@ -137,13 +136,10 @@ export default function Dashboard() {
 
   return (
     <div className="animate-fade-up space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-stretch gap-3">
-            <span aria-hidden className="w-2 shrink-0 -skew-x-12 bg-gold" />
-            <h1 className="caps font-display text-3xl font-extrabold leading-none text-navy-900 sm:text-[40px]">{firstName ? `Welcome back, ${firstName}` : 'Welcome to InterviewPrep AI'}</h1>
-          </div>
-          <p className="mt-3 pl-[22px] text-navy-500">{analysis ? 'Here’s where your interview preparation stands.' : 'Turn your resume into your interview superpower.'}</p>
+          <h1 className="caps font-display text-[28px] leading-[1.02] text-navy-900 text-balance sm:text-[40px]">{firstName ? `Welcome back, ${firstName}` : 'Welcome to InterviewPrep AI'}</h1>
+          <p className="mt-3 text-navy-500">{analysis ? 'Here’s where your interview preparation stands.' : 'Turn your resume into your interview superpower.'}</p>
         </div>
         {analysis && (
           <div className="flex gap-2">
@@ -159,10 +155,10 @@ export default function Dashboard() {
 
       <Scoreboard
         cells={[
-          { label: 'Questions', value: allQ.length, sub: `${sessions.length} question set${sessions.length === 1 ? '' : 's'}`, accent: '#f5b700' },
-          { label: 'Practiced', value: progress, suffix: '%', sub: `${practiced} of ${allQ.length} questions`, accent: '#3fa34d' },
-          { label: 'Mock interviews', value: doneMocks.length, sub: avgMock != null ? `Average ${avgMock.toFixed(1)}/10` : 'None yet', accent: '#5aa9ff' },
-          { label: 'Saved', value: saved, sub: 'Bookmarked for review', accent: '#e23b3b' },
+          { label: 'Questions', value: allQ.length, sub: `${sessions.length} question set${sessions.length === 1 ? '' : 's'}` },
+          { label: 'Practiced', value: progress, suffix: '%', sub: `${practiced} of ${allQ.length} questions` },
+          { label: 'Mock interviews', value: doneMocks.length, sub: avgMock != null ? `Average ${avgMock.toFixed(1)}/10` : 'None yet' },
+          { label: 'Saved', value: saved, sub: 'Bookmarked for review' },
         ]}
       />
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Mic, Wand2, Play, Send, SkipForward, Lightbulb, Timer, ArrowRight, CheckCircle2, AlertCircle, Flag, Shuffle, X } from 'lucide-react';
-import { Button, Card, PageHeader, Badge, EmptyState, Textarea, Alert, ScoreRing, RichAnswer, Label, cx } from '../components/ui';
+import { Button, Card, PageHeader, Badge, EmptyState, Textarea, Alert, ScoreRing, RichAnswer, Label, SCALE, cx } from '../components/ui';
 import { useApp, uid } from '../context/AppContext';
 import { categoryMeta } from '../lib/constants';
 import { api } from '../lib/api';
@@ -17,24 +17,25 @@ function shuffle(arr) {
   return a;
 }
 
+// The score scale: mint, sand, ember, flare. [min score, word, text class, colour]
 const VERDICTS = [
-  [7.5, 'Strong answer', 'bg-pitch text-white', '#3fa34d'],
-  [5, 'Solid answer', 'bg-gold text-ink', '#f5b700'],
-  [3, 'Needs work', 'bg-[#ff9a3d] text-ink', '#ff9a3d'],
-  [-1, 'Rework it', 'bg-ball text-white', '#e23b3b'],
+  [7.5, 'Strong answer', 'text-mint', SCALE.strong],
+  [5, 'Solid answer', 'text-sand', SCALE.solid],
+  [3, 'Needs work', 'text-ember', SCALE.building],
+  [-1, 'Rework it', 'text-flare', SCALE.rework],
 ];
 export const verdictFor = (score) => VERDICTS.find(([min]) => score >= min);
 
-/** One sub-score as a DRS verdict row: label panel, then a tracked bar. */
+/** One sub-score: a label, a thin bar in the score colour, the figure. */
 function DimRow({ label, value, i }) {
   const color = verdictFor(value)[3];
   return (
-    <div className="flex animate-stamp items-stretch" style={{ animationDelay: `${200 + i * 110}ms` }}>
-      <span className="caps flex w-28 shrink-0 items-center bg-crease px-2.5 py-1.5 text-[12px] font-extrabold text-ink">{label}</span>
-      <span className="relative flex flex-1 items-center bg-navy-50 ring-1 ring-inset ring-navy-100">
-        <span className="absolute inset-y-0 left-0 transition-[width] duration-700 ease-out" style={{ width: `${value * 10}%`, background: color, opacity: 0.85 }} />
-        <span className="caps relative ml-auto px-2.5 text-[13px] font-extrabold text-navy-900">{value}/10</span>
+    <div className="grid animate-focus grid-cols-[6.5rem_minmax(0,1fr)_3rem] items-center gap-3 py-1.5" style={{ animationDelay: `${200 + i * 110}ms` }}>
+      <span className="caps text-[11px] text-navy-600">{label}</span>
+      <span className="relative h-1 overflow-hidden rounded-full bg-white/[0.08]">
+        <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out" style={{ width: `${value * 10}%`, background: color }} />
       </span>
+      <span className="text-right text-[13px] tabular-nums text-navy-900">{value}/10</span>
     </div>
   );
 }
@@ -45,9 +46,9 @@ export function EvaluationView({ ev }) {
     <div className="space-y-6">
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex animate-cut-in items-stretch shadow-lift">
-            <span className="caps bg-ink px-2.5 py-1 text-[11px] font-extrabold text-crease ring-1 ring-navy-200">Decision</span>
-            <span className={cx('caps cut-l px-3 py-1 pl-4 text-[11px] font-extrabold', cls)}>{word}</span>
+          <div className="flex animate-focus items-center gap-2 rounded-sm bg-black/30 px-3 py-1.5 ring-1 ring-inset ring-white/[0.12]">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: verdictFor(ev.score)[3] }} />
+            <span className={cx('caps text-[11px]', cls)}>{word}</span>
           </div>
           <ScoreRing value={ev.score} size={112} />
         </div>
@@ -62,44 +63,44 @@ export function EvaluationView({ ev }) {
           ))}
         </div>
       </div>
-      <p className="rounded-md bg-navy-50 p-4 text-[15px] leading-relaxed text-navy-800 ring-1 ring-navy-100">{ev.summary}</p>
+      <p className="rounded-sm bg-black/25 p-4 text-[15px] leading-relaxed text-navy-800 ring-1 ring-inset ring-white/[0.08]">{ev.summary}</p>
       <div className="grid gap-5 md:grid-cols-2">
         <div>
-          <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-emerald-700">
+          <div className="mb-2 flex items-center gap-1.5 caps text-[11px] text-mint">
             <CheckCircle2 className="h-3.5 w-3.5" /> What worked
           </div>
           <ul className="space-y-1.5">
             {ev.strengths.map((s, i) => (
               <li key={i} className="flex gap-2 text-sm text-navy-700">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-mint" />
                 {s}
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <div className="mb-2 flex items-center gap-1.5 caps text-xs font-extrabold text-amber-700">
+          <div className="mb-2 flex items-center gap-1.5 caps text-[11px] text-sand">
             <AlertCircle className="h-3.5 w-3.5" /> Improve
           </div>
           <ul className="space-y-1.5">
             {ev.improvements.map((s, i) => (
               <li key={i} className="flex gap-2 text-sm text-navy-700">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-sand" />
                 {s}
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <div className="rounded-md bg-navy-50 p-4 ring-1 ring-navy-100">
-        <div className="mb-2 caps text-xs font-extrabold text-brand-700">Suggested improved answer</div>
+      <div className="rounded-sm bg-brand-soft p-4 ring-1 ring-inset ring-lumen/25">
+        <div className="mb-2 caps text-[11px] text-brand-700">Suggested improved answer</div>
         <RichAnswer text={ev.improvedAnswer} className="text-[15px] text-navy-800" />
       </div>
     </div>
   );
 }
 
-/** Running order: one numbered cell per delivery, coloured by its verdict once scored. */
+/** Running order: one numbered cell per question, marked in its score colour once scored. */
 function RunningOrder({ questions, results, idx }) {
   const byId = Object.fromEntries(results.map((r) => [r.questionId, r.evaluation.score]));
   return (
@@ -113,12 +114,12 @@ function RunningOrder({ questions, results, idx }) {
           <li
             key={q.id}
             className={cx(
-              'caps relative flex h-8 flex-1 items-center justify-center text-[12px] font-extrabold transition-colors duration-300',
-              current && !scored && 'bg-gold text-ink',
-              !current && !scored && !skipped && 'bg-navy-100 text-navy-500',
-              skipped && 'bg-navy-50 text-navy-400 line-through ring-1 ring-inset ring-navy-100'
+              'relative flex h-8 flex-1 items-center justify-center rounded-[2px] text-[12px] tabular-nums ring-1 ring-inset transition-[background-color,color,box-shadow] duration-300',
+              current && !scored && 'bg-white/[0.06] text-lumen ring-lumen/70',
+              !current && !scored && !skipped && 'bg-black/25 text-navy-500 ring-white/[0.08]',
+              skipped && 'bg-transparent text-navy-400 line-through ring-white/[0.06]'
             )}
-            style={scored ? { background: verdictFor(score)[3], color: score >= 5 && score < 7.5 ? '#0a1430' : '#fff' } : undefined}
+            style={scored ? { color: verdictFor(score)[3], background: `${verdictFor(score)[3]}1f`, boxShadow: `inset 0 0 0 1px ${verdictFor(score)[3]}80` } : undefined}
             aria-current={current ? 'step' : undefined}
             title={scored ? `Q${i + 1}: ${score}/10` : skipped ? `Q${i + 1}: skipped` : `Q${i + 1}`}
           >
@@ -305,7 +306,7 @@ export default function MockInterview() {
                       aria-pressed={length === n}
                       className={cx(
                         'rounded-md py-3 text-center ring-1 transition',
-                        length === n ? 'bg-crease text-ink ring-crease' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
+                        length === n ? 'bg-chalk text-ink ring-chalk' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
                       )}
                     >
                       <div className="font-display text-lg font-bold">{n}</div>
@@ -357,14 +358,11 @@ export default function MockInterview() {
     <div className="mx-auto max-w-3xl animate-fade-up">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-medium text-navy-600">
-          <span className="relative flex h-2 w-2">
-            <span className="pulse-ring absolute inset-0 rounded-full bg-ball" />
-            <span className="relative h-2 w-2 rounded-full bg-ball" />
-          </span>
-          <span className="caps font-extrabold text-navy-800">Question {idx + 1} of {mock.questions.length}</span>
+          <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full bg-lumen" />
+          <span className="caps text-[12px] text-navy-800">Question {idx + 1} of {mock.questions.length}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-md bg-navy-50 px-2.5 py-1.5 font-display text-sm font-bold tabular-nums text-navy-700 ring-1 ring-navy-100">
+          <span className="flex items-center gap-1.5 rounded-sm bg-black/25 px-2.5 py-1.5 text-sm tabular-nums text-navy-700 ring-1 ring-inset ring-white/[0.1]">
             <Timer className="h-3.5 w-3.5" />
             {fmtTime(seconds)}
           </span>
@@ -388,7 +386,7 @@ export default function MockInterview() {
           </Badge>
           <Badge>{current.difficulty}</Badge>
         </div>
-        <h2 key={current.id} className="animate-cut-in font-display text-2xl font-bold leading-tight text-navy-900 sm:text-[28px]" style={{ fontStretch: '88%' }}>
+        <h2 key={current.id} className="animate-focus text-2xl font-light leading-snug text-navy-900 text-balance sm:text-[28px]">
           {current.question}
         </h2>
 

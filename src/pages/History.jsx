@@ -53,7 +53,7 @@ export default function History() {
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={cx('rounded-lg px-3.5 py-1.5 text-sm font-medium transition', tab === id ? 'bg-crease text-ink' : 'text-navy-500 hover:text-navy-800')}
+            className={cx('rounded-lg px-3.5 py-1.5 text-sm font-medium transition', tab === id ? 'bg-chalk text-ink' : 'text-navy-500 hover:text-navy-800')}
           >
             {label}
           </button>

@@ -6,25 +6,28 @@ import { Button, Card, PageHeader, Input, Textarea, Label, Chip, EmptyState, Ale
 import { useApp, uid } from '../context/AppContext';
 import { CATEGORIES, DIFFICULTIES, COUNTS, STATIC_DEMO } from '../lib/constants';
 import { api } from '../lib/api';
-import HawkEye from '../components/HawkEye';
+import ParticleStage, { useCycle } from '../components/ParticleStage';
 
 const STEPS = ['Reading your resume profile', 'Matching against the job', 'Drafting resume-specific questions', 'Writing personalized answers', 'Adding follow-ups and tips'];
+const FORMS = ['resume', 'focus', 'question', 'answer'];
 
-// Lines the review "bowls" while questions are written: the candidate's own resume lines.
-function deliveriesFrom(analysis, jobTitle) {
+// The candidate's own resume lines, read one by one on the stage while questions are written.
+function linesFrom(analysis) {
   const lines = [];
   for (const e of analysis?.experience || []) for (const h of (e.highlights || []).slice(0, 2)) lines.push([e.company, h]);
   for (const p of analysis?.projects || []) lines.push([p.name, p.description]);
   const picked = (lines.length ? lines : [['Your resume', 'Reading your skills and experience']]).slice(0, 4);
   return picked.map(([source, line]) => ({
     source,
-    line: line.length > 60 ? `${line.slice(0, 58).trimEnd()}…` : line,
+    line: line.length > 72 ? `${line.slice(0, 70).trimEnd()}…` : line,
   }));
 }
 
-function GeneratingOverlay({ count, ai, analysis, jobTitle }) {
+function GeneratingOverlay({ count, ai, analysis }) {
   const [step, setStep] = useState(0);
-  const deliveries = useMemo(() => deliveriesFrom(analysis, jobTitle), [analysis, jobTitle]);
+  const lines = useMemo(() => linesFrom(analysis), [analysis]);
+  const [beat] = useCycle(FORMS.length * lines.length, 1600);
+  const current = lines[Math.floor(beat / FORMS.length) % lines.length];
   useEffect(() => {
     const per = ai ? Math.max(2500, count * 500) : 420;
     const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), per);
@@ -32,34 +35,39 @@ function GeneratingOverlay({ count, ai, analysis, jobTitle }) {
   }, [count, ai]);
   // Portaled to <body> so page entrance animations (which leave a transform) cannot trap it inside the content column.
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="status" aria-live="polite">
-      <div className="w-full max-w-3xl animate-cut-in overflow-hidden rounded-lg bg-panel shadow-lift ring-1 ring-navy-200">
-        <div className="flex items-stretch border-b border-navy-100">
-          <span className="caps flex items-center gap-2 bg-ball px-3 text-xs font-extrabold text-white">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> Review
-          </span>
-          <div className="flex flex-1 items-center justify-between gap-3 px-4 py-3">
-            <div className="caps font-display text-lg font-extrabold text-navy-900">Generating {count} questions</div>
-            <div className="text-xs text-navy-500">{ai ? (count > 10 ? 'This can take up to a minute' : 'Usually 15–30 seconds') : 'Demo mode'}</div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0d10]/80 p-4 backdrop-blur-md" role="status" aria-live="polite">
+      <div className="w-full max-w-3xl animate-focus overflow-hidden rounded-lg bg-panel shadow-lift ring-1 ring-white/[0.1]">
+        <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span aria-hidden className="live-dot h-1.5 w-1.5 rounded-full bg-lumen" />
+            <div className="caps font-display text-lg text-navy-900">Generating {count} questions</div>
           </div>
+          <div className="text-xs text-navy-500">{ai ? (count > 10 ? 'This can take up to a minute' : 'Usually 15–30 seconds') : 'Demo mode'}</div>
         </div>
-        <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] sm:p-6">
-          <HawkEye deliveries={deliveries} compact className="-mx-1" label="Tracking your resume lines" />
+        <div className="grid gap-6 p-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] sm:p-6">
+          <div>
+            <div className="h-[220px] sm:h-[260px]">
+              <ParticleStage compact shape={FORMS[beat % FORMS.length]} label="Your resume lines taking the shape of interview questions" />
+            </div>
+            <p key={current.line} className="mt-2 animate-focus text-center text-[13px] leading-relaxed text-navy-600">
+              <span className="caps mr-2 text-[10.5px] text-lumen">{current.source}</span>“{current.line}”
+            </p>
+          </div>
           <div className="flex flex-col justify-center">
             <ProgressBar value={((step + 1) / STEPS.length) * 92} className="mb-5" />
             <ol className="space-y-3">
               {STEPS.map((s, i) => (
-                <li key={s} className={cx('flex items-center gap-3 text-sm font-semibold transition-colors duration-300', i <= step ? 'text-navy-800' : 'text-navy-400')}>
+                <li key={s} className={cx('flex items-center gap-3 text-sm transition-colors duration-300', i <= step ? 'text-navy-800' : 'text-navy-400')}>
                   <span
                     className={cx(
-                      'caps flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-[11px] font-extrabold',
-                      i < step ? 'bg-pitch text-white' : i === step ? 'bg-gold text-ink' : 'bg-navy-100 text-navy-500'
+                      'flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] text-[10.5px] tabular-nums ring-1 ring-inset transition-colors duration-300',
+                      i < step ? 'bg-mint/15 text-mint ring-mint/50' : i === step ? 'text-lumen ring-lumen/60' : 'text-navy-400 ring-white/15'
                     )}
                   >
                     {i < step ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}
                   </span>
                   {s}
-                  {i === step && <Loader2 className="ml-auto h-4 w-4 animate-spin text-gold" />}
+                  {i === step && <Loader2 className="ml-auto h-4 w-4 animate-spin text-lumen" />}
                 </li>
               ))}
             </ol>
@@ -152,7 +160,7 @@ export default function Generate() {
 
   return (
     <div className="animate-fade-up">
-      {loading && <GeneratingOverlay count={count} ai={aiActive} analysis={state.analysis} jobTitle={job.title} />}
+      {loading && <GeneratingOverlay count={count} ai={aiActive} analysis={state.analysis} />}
       <PageHeader
         eyebrow="Step 2"
         title="Generate interview questions"
@@ -265,7 +273,7 @@ export default function Generate() {
                     aria-pressed={count === n}
                     className={cx(
                       'h-14 rounded-md font-display text-lg font-bold ring-1 transition',
-                      count === n ? 'bg-crease text-ink ring-crease' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
+                      count === n ? 'bg-chalk text-ink ring-chalk' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
                     )}
                   >
                     {n}

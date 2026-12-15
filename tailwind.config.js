@@ -1,10 +1,11 @@
 import colors from 'tailwindcss/colors';
 
 /*
- * Third Umpire Review: a floodlit night match.
- * The app was first written for a light theme. Instead of rewriting every class,
- * the scales below are re-pointed so the same semantic names land on the dark
- * world: `*-50` is now the deepest tint and `*-900` the brightest text.
+ * Studio stage: a dim graphite room cut by diagonal light, lavender light as the
+ * only hue on stage, and a mint / sand / rose score scale.
+ *
+ * The app's hue scales are flipped for the dark ground so the same semantic
+ * names still work: `*-50` is the deepest tint and `*-900` the brightest text.
  */
 const flip = (s) => ({
   50: s[950],
@@ -28,42 +29,52 @@ export default {
         sans: ['"Archivo Variable"', 'Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['"Archivo Variable"', 'Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
+      borderRadius: {
+        sm: '2px',
+        DEFAULT: '3px',
+        md: '3px',
+        lg: '4px',
+        xl: '6px',
+        '2xl': '8px',
+      },
       colors: {
-        // Stadium night: ground, panels, crease-white type.
+        // Graphite neutrals. Low steps are wells and rules, high steps are text.
         navy: {
-          50: '#0c1736',
-          100: '#1c2a55',
-          200: '#2b3b6c',
-          300: '#5d6c98',
-          400: '#8592b8',
-          500: '#a2acce',
-          600: '#bfc7e1',
-          700: '#d5dbed',
-          800: '#e7ebf5',
-          900: '#f5f7fb',
-          950: '#040815',
+          50: '#121519',
+          100: '#262b33',
+          200: '#353b45',
+          300: '#4d5562',
+          400: '#8a919d',
+          500: '#a7adb8',
+          600: '#bfc4cc',
+          700: '#d4d8de',
+          800: '#e6e8ec',
+          900: '#f4f5f7',
+          950: '#0b0d10',
         },
-        // Umpire gold: the primary action and the active state.
+        // Lavender light: focus, selection, the active marker and filled gaps.
         brand: {
-          50: '#231d0c',
-          100: '#3a2f0f',
-          200: '#5b4812',
-          300: '#8a6c10',
-          400: '#f5b700',
-          500: '#f5b700',
-          600: '#ffc933',
-          700: '#ffd766',
-          800: '#ffe399',
-          900: '#fff1cc',
+          50: '#1b1726',
+          100: '#262036',
+          200: '#3a3054',
+          300: '#5b4b8a',
+          400: '#a68cf5',
+          500: '#b49df8',
+          600: '#c9b3ff',
+          700: '#d8c8ff',
+          800: '#e6dcff',
+          900: '#f3eeff',
         },
-        stadium: '#0a1430',
-        panel: '#101c40',
-        lift: '#16244f',
-        ink: '#0a1430',
-        crease: '#f5f7fb',
-        pitch: { DEFAULT: '#3fa34d', deep: '#2e7d3a', light: '#7fd08a' },
-        ball: { DEFAULT: '#e23b3b', light: '#ff7a7a' },
-        gold: '#f5b700',
+        ground: '#15181d',
+        panel: '#1b1f25',
+        lift: '#232830',
+        ink: '#0b0d10',
+        chalk: '#f4f5f7',
+        lumen: '#c9b3ff',
+        mint: { DEFAULT: '#6fd3a0', deep: '#2b8a5c', light: '#a3e8c4' },
+        sand: '#e2c48c',
+        ember: '#ec9a62',
+        flare: { DEFAULT: '#f0717a', light: '#ff9ca3' },
         emerald: flip(colors.emerald),
         amber: flip(colors.amber),
         rose: flip(colors.rose),
@@ -75,38 +86,36 @@ export default {
         orange: flip(colors.orange),
       },
       boxShadow: {
-        card: '0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px -12px rgba(0,0,0,0.6)',
-        lift: '0 1px 0 rgba(255,255,255,0.06) inset, 0 18px 40px -16px rgba(0,0,0,0.75)',
-        glow: '0 10px 28px -10px rgba(245,183,0,0.55)',
+        card: '0 1px 0 rgba(255,255,255,0.035) inset, 0 12px 32px -18px rgba(0,0,0,0.7)',
+        lift: '0 1px 0 rgba(255,255,255,0.05) inset, 0 24px 48px -20px rgba(0,0,0,0.8)',
+        glow: '0 10px 30px -12px rgba(201,179,255,0.55)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(180deg, #ffc61a 0%, #f5b700 100%)',
-        'brand-soft': 'linear-gradient(180deg, #16244f 0%, #122046 100%)',
+        'brand-soft': 'linear-gradient(160deg, rgba(201,179,255,0.10) 0%, rgba(201,179,255,0.03) 100%)',
       },
       keyframes: {
         'fade-up': {
-          '0%': { opacity: 0, transform: 'translateY(10px)' },
-          '100%': { opacity: 1, transform: 'translateY(0)' },
+          '0%': { opacity: 0, transform: 'translateY(10px)', filter: 'blur(6px)' },
+          '100%': { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' },
         },
         shimmer: {
           '0%': { backgroundPosition: '-400px 0' },
           '100%': { backgroundPosition: '400px 0' },
         },
-        'cut-in': {
-          '0%': { opacity: 0, clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)' },
-          '100%': { opacity: 1, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)' },
+        focus: {
+          '0%': { opacity: 0, filter: 'blur(10px)', transform: 'scale(1.015)' },
+          '100%': { opacity: 1, filter: 'blur(0)', transform: 'none' },
         },
-        stamp: {
-          '0%': { opacity: 0, transform: 'translateX(-14px) skewX(-8deg)' },
-          '60%': { opacity: 1, transform: 'translateX(2px) skewX(0)' },
-          '100%': { opacity: 1, transform: 'translateX(0)' },
+        'bar-in': {
+          '0%': { opacity: 0, transform: 'scaleY(0.2)' },
+          '100%': { opacity: 1, transform: 'scaleY(1)' },
         },
       },
       animation: {
-        'fade-up': 'fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'fade-up': 'fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both',
         shimmer: 'shimmer 1.4s linear infinite',
-        'cut-in': 'cut-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both',
-        stamp: 'stamp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
+        focus: 'focus 0.6s cubic-bezier(0.16, 1, 0.3, 1) both',
+        'bar-in': 'bar-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both',
       },
     },
   },

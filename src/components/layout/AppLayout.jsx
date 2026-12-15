@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, FileUp, Wand2, Mic, Bookmark, History, Settings, Menu, X, Sparkles, FlaskConical } from 'lucide-react';
 import { Logo, cx } from '../ui';
 import { useApp } from '../../context/AppContext';
 
-// The running order: the steps read as an innings, so the numbers carry meaning.
+// The running order: the three steps are a sequence, so the numbers carry meaning.
 const NAV = [
   { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/app/upload', label: 'Upload Resume', icon: FileUp, step: 1 },
@@ -21,14 +21,14 @@ function ModeBadge() {
   return (
     <Link
       to="/app/settings"
-      className="group flex items-stretch overflow-hidden rounded-md ring-1 ring-navy-200 transition hover:ring-navy-300"
+      className="group flex items-center gap-2.5 rounded-sm bg-black/25 px-3 py-2.5 ring-1 ring-inset ring-white/[0.1] transition hover:ring-white/25"
     >
-      <span className={cx('caps flex items-center gap-1.5 px-2.5 text-[11px] font-extrabold', aiActive ? 'bg-pitch text-white' : 'bg-gold text-ink')}>
-        <span className={cx('h-1.5 w-1.5 rounded-full', aiActive ? 'bg-white' : 'bg-ink')} />
+      <span className={cx('caps flex items-center gap-1.5 text-[10.5px]', aiActive ? 'text-mint' : 'text-lumen')}>
+        <span className={cx('live-dot h-1.5 w-1.5 rounded-full', aiActive ? 'bg-mint' : 'bg-lumen')} />
         {aiActive ? 'Live' : 'Demo'}
       </span>
-      <span className="flex flex-1 items-center gap-2 bg-navy-50 px-3 py-2 text-xs font-semibold text-navy-700 group-hover:text-navy-900">
-        {aiActive ? <Sparkles className="h-3.5 w-3.5 text-pitch-light" /> : <FlaskConical className="h-3.5 w-3.5 text-gold" />}
+      <span className="flex flex-1 items-center gap-2 text-xs text-navy-500 group-hover:text-navy-800">
+        {aiActive ? <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} /> : <FlaskConical className="h-3.5 w-3.5" strokeWidth={1.75} />}
         {aiActive ? 'Claude AI connected' : 'Runs in your browser'}
       </span>
     </Link>
@@ -52,30 +52,30 @@ function SidebarContent({ onNavigate }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cx(
-                'group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-[14px] font-semibold transition-[background-color,color] duration-150',
-                isActive ? 'bg-crease text-ink' : 'text-navy-500 hover:bg-navy-100/60 hover:text-navy-900'
+                'group relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-[14px] transition-[background-color,color] duration-200',
+                isActive ? 'bg-white/[0.07] text-navy-900 ring-1 ring-inset ring-white/[0.1]' : 'text-navy-500 hover:bg-white/[0.04] hover:text-navy-900'
               )
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && <span aria-hidden className="absolute -left-3 inset-y-1 w-1.5 -skew-x-12 bg-gold" />}
                 {step ? (
                   <span
                     className={cx(
-                      'caps flex h-[18px] w-[18px] items-center justify-center rounded-sm text-[11px] font-extrabold',
-                      isActive ? 'bg-ink text-gold' : done[step] ? 'bg-pitch text-white' : 'bg-navy-100 text-navy-500 group-hover:text-navy-800'
+                      'flex h-[18px] w-[18px] items-center justify-center rounded-[2px] text-[10.5px] tabular-nums ring-1 ring-inset',
+                      done[step] ? 'bg-mint/15 text-mint ring-mint/50' : isActive ? 'text-lumen ring-lumen/60' : 'text-navy-500 ring-white/20 group-hover:text-navy-800'
                     )}
                     title={done[step] ? 'Done' : undefined}
                   >
                     {step}
                   </span>
                 ) : (
-                  <Icon className={cx('h-[18px] w-[18px]', isActive ? 'text-ink' : 'text-navy-400 group-hover:text-navy-700')} />
+                  <Icon strokeWidth={1.6} className={cx('h-[18px] w-[18px]', isActive ? 'text-lumen' : 'text-navy-400 group-hover:text-navy-700')} />
                 )}
                 <span className="flex-1">{label}</span>
+                {isActive && <span aria-hidden className="h-1 w-1 rounded-full bg-lumen shadow-[0_0_8px_2px_rgba(201,179,255,0.6)]" />}
                 {label === 'Saved Questions' && saved > 0 && (
-                  <span className={cx('rounded-sm px-1.5 py-0.5 text-[11px] font-extrabold', isActive ? 'bg-ink text-gold' : 'bg-gold text-ink')}>{saved}</span>
+                  <span className="rounded-sm bg-white/[0.08] px-1.5 py-0.5 text-[11px] tabular-nums text-navy-800">{saved}</span>
                 )}
               </>
             )}
@@ -84,9 +84,9 @@ function SidebarContent({ onNavigate }) {
       </nav>
       <div className="space-y-3 p-4">
         {state.resume && (
-          <div className="rounded-md bg-navy-50 p-3 ring-1 ring-navy-100">
-            <div className="caps text-[11px] font-bold text-navy-400">At the crease</div>
-            <div className="mt-0.5 truncate text-sm font-semibold text-navy-800">{state.analysis?.name || state.resume.fileName}</div>
+          <div className="border-t border-white/[0.07] px-1 pt-3">
+            <div className="caps text-[10.5px] text-navy-400">Preparing</div>
+            <div className="mt-1 truncate text-sm text-navy-800">{state.analysis?.name || state.resume.fileName}</div>
           </div>
         )}
         <ModeBadge />
@@ -95,25 +95,9 @@ function SidebarContent({ onNavigate }) {
   );
 }
 
-/** Plays a broadcast wipe across the content area whenever the route changes. */
-function useRouteWipe(pathname) {
-  const [key, setKey] = useState(0);
-  const clear = () => setKey((k) => -Math.abs(k));
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    setKey((k) => Math.abs(k) + 1);
-  }, [pathname]);
-  return [key, clear];
-}
-
 export default function AppLayout() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const [wipe, clearWipe] = useRouteWipe(pathname);
   useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
@@ -129,32 +113,32 @@ export default function AppLayout() {
   }, [open]);
 
   return (
-    <div className="floodlit min-h-screen">
+    <div className="stage stage-quiet min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-navy-100 bg-[#081029] lg:block">
+      <aside className="smoke fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-white/[0.07] lg:block">
         <SidebarContent />
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-navy-100 bg-[#081029]/95 px-4 backdrop-blur lg:hidden">
+      <header className="smoke sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[0.07] px-4 lg:hidden">
         <Link to="/">
           <Logo />
         </Link>
-        <button onClick={() => setOpen(true)} className="rounded-md p-2 text-navy-600 hover:bg-navy-100" aria-label="Open menu" aria-expanded={open}>
+        <button onClick={() => setOpen(true)} className="rounded-sm p-2 text-navy-600 hover:bg-white/[0.06]" aria-label="Open menu" aria-expanded={open}>
           <Menu className="h-5 w-5" />
         </button>
       </header>
 
       {/* Mobile drawer */}
       <div className={cx('fixed inset-0 z-50 lg:hidden', open ? 'pointer-events-auto' : 'pointer-events-none')} aria-hidden={!open}>
-        <div className={cx('absolute inset-0 bg-black/60 transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
+        <div className={cx('absolute inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
         <aside
           className={cx(
-            'absolute inset-y-0 left-0 w-72 max-w-[85%] bg-[#081029] shadow-lift transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-white/[0.07] bg-[#14171c] shadow-lift transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
             open ? 'translate-x-0' : '-translate-x-full'
           )}
         >
-          <button onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-md p-2 text-navy-500 hover:bg-navy-100" aria-label="Close menu">
+          <button onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-sm p-2 text-navy-500 hover:bg-white/[0.06]" aria-label="Close menu">
             <X className="h-5 w-5" />
           </button>
           <SidebarContent onNavigate={() => setOpen(false)} />
@@ -162,7 +146,6 @@ export default function AppLayout() {
       </div>
 
       <main className="relative lg:pl-64">
-        {wipe > 0 && <div key={`w${wipe}`} className="route-wipe" onAnimationEnd={clearWipe} aria-hidden />}
         <div key={pathname} className="route-enter mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           <Outlet />
         </div>

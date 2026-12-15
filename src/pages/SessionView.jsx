@@ -16,7 +16,7 @@ export function MatchPanel({ match }) {
           <div className="flex items-center gap-2 text-sm font-semibold text-navy-700">
             <Target className="h-4 w-4 text-brand-600" /> Job match
           </div>
-          <div className="mt-1 font-display text-4xl font-extrabold text-navy-900">{match.matchScore}%</div>
+          <div className="mt-1 font-display text-4xl font-light text-navy-900" style={{ fontStretch: "112%" }}>{match.matchScore}%</div>
           <ProgressBar value={match.matchScore} className="mt-3" />
         </div>
         <div className="grid gap-5 p-5 sm:grid-cols-3">

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { UploadCloud, FileText, X, RefreshCw, ClipboardPaste, CheckCircle2, Loader2, ScanSearch, ArrowRight, Sparkles, Trash2 } from 'lucide-react';
 import { Button, Card, PageHeader, Textarea, Alert, Skeleton, cx } from '../components/ui';
 import ResumeSummary from '../components/ResumeSummary';
@@ -14,8 +14,9 @@ const fmtSize = (b) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` :
 export default function UploadResume() {
   const { state, dispatch, toast, aiActive } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
   const inputRef = useRef(null);
-  const [tab, setTab] = useState(state.resume?.source === 'paste' ? 'paste' : 'upload');
+  const [tab, setTab] = useState(location.state?.tab === 'paste' || state.resume?.source === 'paste' ? 'paste' : 'upload');
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | reading | analyzing
   const [error, setError] = useState('');
@@ -54,6 +55,17 @@ export default function UploadResume() {
       setStatus('idle');
     }
   };
+
+  // The landing page can hand over a file picked there; read it once, then clear the hand-off.
+  const handedOff = useRef(false);
+  useEffect(() => {
+    const file = location.state?.file;
+    if (!file || handedOff.current) return;
+    handedOff.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    handleFile(file);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const usePasted = async () => {
     const text = cleanText(pasted);
@@ -112,7 +124,7 @@ export default function UploadResume() {
                   onClick={() => setTab(id)}
                   className={cx(
                     'flex items-center justify-center gap-2 rounded-md py-2.5 text-sm font-medium transition',
-                    tab === id ? 'bg-crease text-ink' : 'text-navy-500 hover:bg-navy-50'
+                    tab === id ? 'bg-chalk text-ink' : 'text-navy-500 hover:bg-navy-50'
                   )}
                 >
                   <Icon className="h-4 w-4" /> {label}
@@ -155,7 +167,7 @@ export default function UploadResume() {
                 className="hidden"
                 onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
               />
-              <div className={cx('mb-4 flex h-14 w-14 items-center justify-center rounded-lg', dragging ? 'bg-gold text-ink shadow-glow' : 'bg-brand-soft text-brand-600 ring-1 ring-brand-100')}>
+              <div className={cx('mb-4 flex h-14 w-14 items-center justify-center rounded-lg', dragging ? 'bg-lumen text-ink shadow-glow' : 'bg-brand-soft text-brand-600 ring-1 ring-brand-100')}>
                 {status === 'reading' ? <Loader2 className="h-6 w-6 animate-spin" /> : <UploadCloud className="h-6 w-6" />}
               </div>
               <div className="font-display text-lg font-semibold text-navy-900">{status === 'reading' ? 'Reading your resume…' : dragging ? 'Drop it here' : 'Drag & drop your resume'}</div>
