@@ -254,7 +254,7 @@ export default function Dashboard() {
           )}
         </Card>
         <Card className="p-5 sm:p-6">
-          <CardTitle icon={XCircle} action={match && <span className="font-display text-sm font-bold text-brand-600">{match.matchScore}% match</span>}>
+          <CardTitle icon={XCircle} action={match && <span className="num font-display text-sm text-brand-600">{match.matchScore}% match</span>}>
             Missing from job description
           </CardTitle>
           {match ? (

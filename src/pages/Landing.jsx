@@ -219,6 +219,7 @@ function Header({ onDemo }) {
           </button>
         </div>
       </div>
+      <div aria-hidden className="scroll-progress absolute inset-x-0 bottom-[-1px] h-px bg-lumen/70" />
       {open && (
         <nav className="animate-focus border-t border-white/[0.07] px-5 py-3 md:hidden" aria-label="Page">
           {SECTIONS.map(([id, label]) => (

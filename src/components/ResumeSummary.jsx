@@ -22,7 +22,7 @@ export default function ResumeSummary({ analysis, source }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-xl font-bold text-navy-900">{a.name || 'Your resume'}</h2>
+              <h2 className="font-display text-xl font-light text-navy-900">{a.name || 'Your resume'}</h2>
               {a.seniority && <Badge className="bg-navy-50 text-brand-700 ring-brand-200">{a.seniority}</Badge>}
             </div>
             {a.headline && <p className="mt-0.5 text-sm font-medium text-navy-500">{a.headline}</p>}
@@ -137,7 +137,7 @@ function Stat({ label, value }) {
   return (
     <div>
       <div className="text-xs text-navy-400">{label}</div>
-      <div className="font-display text-lg font-bold text-navy-900">{value}</div>
+      <div className="num font-display text-lg text-navy-900">{value}</div>
     </div>
   );
 }

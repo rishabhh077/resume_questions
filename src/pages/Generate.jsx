@@ -272,8 +272,8 @@ export default function Generate() {
                     onClick={() => setCount(n)}
                     aria-pressed={count === n}
                     className={cx(
-                      'h-14 rounded-md font-display text-lg font-bold ring-1 transition',
-                      count === n ? 'bg-chalk text-ink ring-chalk' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
+                      'num h-14 rounded-sm font-display text-xl ring-1 ring-inset transition-[background-color,color,box-shadow] duration-200',
+                      count === n ? 'bg-chalk text-ink ring-chalk' : 'bg-black/25 text-navy-700 ring-white/[0.12] hover:bg-white/[0.04] hover:text-navy-900 hover:ring-white/25'
                     )}
                   >
                     {n}
@@ -318,7 +318,7 @@ export default function Generate() {
               <Card className="p-5">
                 <div className="flex items-center justify-between">
                   <div className="text-sm font-semibold text-navy-800">Last job match</div>
-                  <div className="font-display text-lg font-bold text-brand-600">{state.match.matchScore}%</div>
+                  <div className="num font-display text-lg text-brand-600">{state.match.matchScore}%</div>
                 </div>
                 <ProgressBar value={state.match.matchScore} className="mt-2" />
               </Card>

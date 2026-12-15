@@ -72,6 +72,53 @@
   .caps:not(.font-display) {
     font-weight: 500;
   }
+  /* Figures: thin, wide and tabular, so scores and counts never jitter. */
+  .num {
+    font-weight: 300;
+    font-stretch: 112%;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Cards catch a soft lavender light where the pointer is (set by Card). */
+  .spot {
+    position: relative;
+    isolation: isolate;
+  }
+  .spot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(201, 179, 255, 0.07), transparent 62%);
+    opacity: 0;
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .spot:hover::before {
+      opacity: 1;
+    }
+  }
+  /* Forward arrows lean into the action they lead to. */
+  .lucide-arrow-right {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  a:hover > .lucide-arrow-right,
+  button:hover > .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  /* A lavender hairline under the landing header that fills as the page is read. */
+  .scroll-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      display: block;
+      transform-origin: 0 50%;
+      animation: scroll-fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
 
   /*
    * The stage: a dim graphite room lit from the upper right, with diagonal
@@ -116,6 +163,15 @@
   }
   .text-pretty {
     text-wrap: pretty;
+  }
+}
+
+@keyframes scroll-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 

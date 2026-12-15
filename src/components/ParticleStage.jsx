@@ -256,6 +256,21 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
     const reducedRef = { reduced };
     stateRef.current = { retarget };
 
+    // The pointer parts the light: particles near it are pushed aside and brighten.
+    const pointer = { x: 0, y: 0, on: false, k: 0 };
+    const RAD = compact ? 0 : small ? 70 : 96;
+    const onMove = (e) => {
+      const r = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - r.left;
+      pointer.y = e.clientY - r.top;
+      pointer.on = true;
+    };
+    const onLeave = () => (pointer.on = false);
+    if (RAD) {
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerleave', onLeave);
+    }
+
     // Box geometry in model space.
     const BX = 1.12, BY = 1.12, BZ = 0.62;
     const project = (x, y, z, cy, sy, cp, sp, R, cxs, cys) => {
@@ -345,6 +360,9 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
       }
 
       // Particles.
+      pointer.k += ((pointer.on && moving ? 1 : 0) - pointer.k) * Math.min(1, 0.12 * dt);
+      const push = pointer.k > 0.01 && RAD;
+      const R2 = RAD * RAD;
       ctx.globalCompositeOperation = 'lighter';
       const since = now - lastChange;
       const base = compact ? 1.7 : small ? 1.8 : 2.1;
@@ -359,8 +377,20 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
         const wob = moving ? 0.006 : 0;
         const x = pos[o] + Math.sin(t * 1.3 + phase[i]) * wob;
         const y = pos[o + 1] + Math.cos(t * 1.1 + phase[i]) * wob;
-        const [px, py, s, z] = project(x, y, pos[o + 2], cy, sy, cp, sp, R, cxs, cys);
-        const depth = Math.max(0.25, Math.min(1, 0.75 - z * 0.6));
+        let [px, py, s, z] = project(x, y, pos[o + 2], cy, sy, cp, sp, R, cxs, cys);
+        let depth = Math.max(0.25, Math.min(1, 0.75 - z * 0.6));
+        if (push) {
+          const dx = px - pointer.x, dy = py - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const d = Math.sqrt(d2) || 1;
+            const f = 1 - d / RAD;
+            const p = f * f * 30 * pointer.k;
+            px += (dx / d) * p;
+            py += (dy / d) * p;
+            depth = Math.min(1, depth + f * 0.5 * pointer.k);
+          }
+        }
         if (kind[i] === 2) {
           const twinkle = moving ? 0.65 + 0.35 * Math.sin(t * 2.4 + phase[i]) : 1;
           const sz = (compact ? 7 : 10) * s * twinkle;
@@ -420,6 +450,8 @@ export default function ParticleStage({ shape = 'cloud', compact = false, box = 
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerleave', onLeave);
       stateRef.current = null;
     };
   }, [compact, box, reduced]);

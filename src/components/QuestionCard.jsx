@@ -86,7 +86,7 @@ export default function QuestionCard({ q, index, sessionId, onRegenerate, regene
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setOpen((o) => !o))}
         className="flex cursor-pointer gap-4 p-4 sm:p-5"
       >
-        <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy-50 font-display text-sm font-bold text-navy-400 ring-1 ring-navy-100 sm:flex">
+        <div className="num hidden h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-black/25 font-display text-sm text-navy-500 ring-1 ring-inset ring-white/[0.08] sm:flex">
           {index != null ? index + 1 : <CatIcon className="h-4 w-4" />}
         </div>
         <div className="min-w-0 flex-1">

@@ -49,9 +49,23 @@ export function Button({ variant = 'primary', size = 'md', loading, icon: Icon, 
   );
 }
 
-export function Card({ className, children, ...props }) {
+const trackPointer = (e) => {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--my', `${e.clientY - r.top}px`);
+};
+
+export function Card({ className, children, onPointerMove, ...props }) {
   return (
-    <div className={cx('rounded-lg bg-panel/90 ring-1 ring-white/[0.07] shadow-card', className)} {...props}>
+    <div
+      className={cx('spot rounded-lg bg-panel/90 ring-1 ring-white/[0.07] shadow-card', className)}
+      onPointerMove={(e) => {
+        if (e.pointerType === 'mouse') trackPointer(e);
+        onPointerMove?.(e);
+      }}
+      {...props}
+    >
       {children}
     </div>
   );

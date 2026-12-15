@@ -305,18 +305,18 @@ export default function MockInterview() {
                       onClick={() => setLength(n)}
                       aria-pressed={length === n}
                       className={cx(
-                        'rounded-md py-3 text-center ring-1 transition',
-                        length === n ? 'bg-chalk text-ink ring-chalk' : 'bg-navy-50 text-navy-700 ring-navy-200 hover:ring-navy-300'
+                        'rounded-sm py-3 text-center ring-1 ring-inset transition-[background-color,color,box-shadow] duration-200',
+                        length === n ? 'bg-chalk text-ink ring-chalk' : 'bg-black/25 text-navy-700 ring-white/[0.12] hover:bg-white/[0.04] hover:text-navy-900 hover:ring-white/25'
                       )}
                     >
-                      <div className="font-display text-lg font-bold">{n}</div>
+                      <div className="num font-display text-xl">{n}</div>
                       <div className={cx('text-xs', length === n ? 'text-navy-300' : 'text-navy-400')}>~{n * 3} min</div>
                     </button>
                   ))}
                 </div>
               </div>
-              <label className="flex cursor-pointer items-center gap-3 rounded-md bg-navy-50 p-3 ring-1 ring-navy-100">
-                <input type="checkbox" checked={shuffled} onChange={(e) => setShuffled(e.target.checked)} className="h-4 w-4 rounded border-navy-300 text-brand-600 focus:ring-brand-400" />
+              <label className="flex cursor-pointer items-center gap-3 rounded-sm bg-black/25 p-3 ring-1 ring-inset ring-white/[0.08] transition-colors hover:ring-white/20">
+                <input type="checkbox" checked={shuffled} onChange={(e) => setShuffled(e.target.checked)} className="h-4 w-4 rounded-sm accent-[#c9b3ff]" />
                 <Shuffle className="h-4 w-4 text-navy-400" />
                 <span className="text-sm text-navy-700">Shuffle question order</span>
               </label>
@@ -326,7 +326,7 @@ export default function MockInterview() {
             </div>
           </Card>
           <Card className="p-5 sm:p-6 lg:col-span-2">
-            <h3 className="font-display font-semibold text-navy-900">How it works</h3>
+            <h3 className="caps font-display text-[17px] text-navy-900">How it works</h3>
             <ol className="mt-4 space-y-4">
               {[
                 ['Answer in writing', 'Type your answer as you would say it. Aim for 60–120 seconds of speech.'],
@@ -335,7 +335,7 @@ export default function MockInterview() {
                 ['Review the report', 'Finish to get an overall performance report you can download.'],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-3">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-sm font-bold text-brand-700">{i + 1}</div>
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[12px] tabular-nums text-lumen ring-1 ring-inset ring-lumen/40">{i + 1}</div>
                   <div>
                     <div className="text-sm font-semibold text-navy-800">{t}</div>
                     <div className="text-sm text-navy-500">{d}</div>

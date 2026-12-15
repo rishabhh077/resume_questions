@@ -369,13 +369,15 @@ Information is a smoked well with a lavender icon; warning, error and success us
 A thin wide numeral over ten rising bars (5px wide, 6 to 15px tall) lit in the score colour, unlit bars white at 10%. Sub-scores are a caps label, a 4px bar and a figure.
 
 ### Particle Stage (signature)
-A canvas cloud of additive lavender and white sprites inside the wireframe box, morphing between six forms: cloud, resume, focus, question, answer, check. It auto-cycles in the hero, is scroll-driven in How it works, returns while questions generate, and sits unboxed and softened behind the closing section. It stops when off screen or hidden; reduced motion gets the settled frame.
+A canvas cloud of additive lavender and white sprites inside the wireframe box, morphing between six forms: cloud, resume, focus, question, answer, check. It auto-cycles in the hero, is scroll-driven in How it works, returns while questions generate, and sits unboxed and softened behind the closing section. Outside compact use, the pointer parts the light: points within about 96px are pushed aside and brighten, easing in and out. Easing is time-based, so the form settles at any frame rate. It stops when off screen or hidden; reduced motion gets the settled frame.
 
 ### Dot Wave (signature)
 The light room's floor: a ribbon of white points rising from the lower left and fanning open to the right as a slow wave, over a vertical grey gradient (#30353d to #a3a9b1). Draws only while visible; reduced motion gets one still frame. White square numbered cards (01–04) sit on it.
 
 ### Motion
 Everything arrives by focus pull: opacity from 0 and blur from 6–14px to sharp, with a small rise, on cubic-bezier(0.16, 1, 0.3, 1). Route changes 550ms, page blocks stagger by 60ms, list items cascade by 45ms, scroll reveals 900ms, section headlines blur in and out across the viewport where scroll timelines exist. Beams drift over 28s. Under reduced motion, beams stop, focus pulls become 200ms fades, and the canvases hold still.
+
+Small responses: cards catch a soft lavender light (7% alpha, 380px radius) where a mouse pointer is (`.spot`, set by Card); forward arrows lean 3px toward their action on hover; a 1px lavender hairline under the landing header fills with page scroll where scroll timelines exist (`.scroll-progress`). Figures use `.num` (weight 300, 112% width, tabular).
 
 ## Do's and Don'ts
 

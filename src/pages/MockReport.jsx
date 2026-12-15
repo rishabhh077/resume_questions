@@ -16,7 +16,7 @@ function ResultRow({ r, i }) {
       <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-4 p-4 text-left sm:p-5" aria-expanded={open}>
         <div
           className={cx(
-            'flex h-11 w-11 shrink-0 items-center justify-center rounded-md font-display text-base font-bold',
+            'num flex h-11 w-11 shrink-0 items-center justify-center rounded-sm font-display text-lg',
             s >= 8 ? 'bg-mint/[0.08] text-mint' : s >= 6 ? 'bg-brand-50 text-brand-700' : s >= 4 ? 'bg-sand/[0.07] text-sand' : 'bg-flare/[0.08] text-flare'
           )}
         >
@@ -109,9 +109,9 @@ export default function MockReport() {
           </div>
           <div className="mt-4 grid w-full grid-cols-2 gap-2">
             {dims.map(({ d, v }) => (
-              <div key={d} className="rounded-md bg-navy-50 px-3 py-2 ring-1 ring-navy-100">
-                <div className="caps text-[11px] font-bold text-navy-400">{d}</div>
-                <div className="font-display text-lg font-bold text-navy-900">{v.toFixed(1)}</div>
+              <div key={d} className="rounded-sm bg-black/25 px-3 py-2.5 ring-1 ring-inset ring-white/[0.08]">
+                <div className="caps text-[11px] text-navy-500">{d}</div>
+                <div className="num mt-0.5 font-display text-lg text-navy-900">{v.toFixed(1)}</div>
               </div>
             ))}
           </div>
