@@ -52,39 +52,6 @@ npm start       # serves dist/ and the API on http://localhost:8787
 | `TRUST_PROXY` | none | Number of reverse proxies in front of the server (usually `1` on a hosting platform). Needed for per-visitor rate limiting behind a proxy. |
 | `VITE_DEMO_ONLY` | none | Build-time. Set to `true` for static hosting with no API server (GitHub Pages): the app never calls the API and always uses demo mode. |
 
-## Project structure
-
-```
-server/
-  index.js        Express API: routes, validation, rate limiting, batching
-  claude.js       Claude client with structured JSON outputs (and a fallback)
-  prompts.js      Recruiter/coach persona and prompts for every task
-  schemas.js      JSON schemas for analysis, match, questions, evaluation, report
-src/
-  pages/          Landing, Dashboard, Upload, Generate, SessionView,
-                  MockInterview, MockReport, Saved, History, Settings
-  components/     UI kit, layout/sidebar, QuestionCard, filters, ResumeSummary
-  context/        App state (useReducer) persisted to localStorage
-  lib/
-    api.js        Backend calls with automatic demo fallback
-    parser.js     PDF (pdf.js) and DOCX (mammoth) text extraction + validation
-    demoEngine.js Offline analysis, questions, scoring and reports
-    pdfReport.js  PDF export (jsPDF)
-    sampleData.js Fictional sample resume and job used by "Try a Demo"
-```
-
-## API
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Server status and whether AI is enabled |
-| POST | `/api/analyze` | Resume text → structured profile |
-| POST | `/api/match` | Resume + job description → match score and skill gaps |
-| POST | `/api/generate` | Profile + options → questions with coaching (batched in groups of 10) |
-| POST | `/api/regenerate` | Replace one question |
-| POST | `/api/evaluate` | Score a mock interview answer |
-| POST | `/api/report` | Final mock interview summary |
-
 ## Security and privacy
 
 - The API key lives only on the server (`.env`) and is never sent to the browser.
