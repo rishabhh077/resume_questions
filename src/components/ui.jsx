@@ -56,13 +56,18 @@ const trackPointer = (e) => {
   el.style.setProperty('--my', `${e.clientY - r.top}px`);
 };
 
-export function Card({ className, children, onPointerMove, ...props }) {
+export function Card({ className, children, onPointerMove, onPointerDown, ...props }) {
   return (
     <div
       className={cx('spot rounded-lg bg-panel/90 ring-1 ring-white/[0.07] shadow-card', className)}
       onPointerMove={(e) => {
         if (e.pointerType === 'mouse') trackPointer(e);
         onPointerMove?.(e);
+      }}
+      onPointerDown={(e) => {
+        // Touch has no hover: light the card where it is tapped.
+        if (e.pointerType !== 'mouse') trackPointer(e);
+        onPointerDown?.(e);
       }}
       {...props}
     >

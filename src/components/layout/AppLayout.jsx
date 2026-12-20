@@ -134,9 +134,10 @@ export default function AppLayout() {
         <div className={cx('absolute inset-0 bg-black/55 backdrop-blur-[2px] transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
         <aside
           className={cx(
-            'absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-white/[0.07] bg-[#14171c] shadow-lift transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'm-drawer absolute inset-y-0 left-0 w-72 max-w-[85%] border-r border-white/[0.07] bg-[#14171c] shadow-lift transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
             open ? 'translate-x-0' : '-translate-x-full'
           )}
+          data-open={open}
         >
           <button onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-sm p-2 text-navy-500 hover:bg-white/[0.06]" aria-label="Close menu">
             <X className="h-5 w-5" />

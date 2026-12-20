@@ -290,6 +290,132 @@
   }
 }
 
+/*
+ * Mobile motion. Everything here runs only below the lg breakpoint (where the
+ * mobile layouts live) or on touch screens, so desktop stays exactly as it is.
+ */
+@media (max-width: 1023px) {
+  /* Hero: the chips, then the promise and actions, arrive one after another. */
+  .m-stagger > * {
+    animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .m-stagger > *:nth-child(1) { animation-delay: calc(var(--m-base, 0.2s) + 0s); }
+  .m-stagger > *:nth-child(2) { animation-delay: calc(var(--m-base, 0.2s) + 0.07s); }
+  .m-stagger > *:nth-child(3) { animation-delay: calc(var(--m-base, 0.2s) + 0.14s); }
+  .m-stagger > *:nth-child(4) { animation-delay: calc(var(--m-base, 0.2s) + 0.21s); }
+
+  /* The main call to action breathes a soft lavender glow, since touch has no hover. */
+  .m-breathe {
+    animation: m-breathe 3.4s ease-in-out 1.2s infinite;
+  }
+
+  /* Menus (landing menu, app drawer): items slide in one after another each time it opens. */
+  .m-menu > *,
+  .m-drawer[data-open='true'] nav > a,
+  .m-drawer[data-open='true'] nav + div {
+    animation: m-slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .m-menu > *:nth-child(1),
+  .m-drawer[data-open='true'] nav > a:nth-child(1) { animation-delay: 0.05s; }
+  .m-menu > *:nth-child(2),
+  .m-drawer[data-open='true'] nav > a:nth-child(2) { animation-delay: 0.09s; }
+  .m-menu > *:nth-child(3),
+  .m-drawer[data-open='true'] nav > a:nth-child(3) { animation-delay: 0.13s; }
+  .m-menu > *:nth-child(4),
+  .m-drawer[data-open='true'] nav > a:nth-child(4) { animation-delay: 0.17s; }
+  .m-menu > *:nth-child(5),
+  .m-drawer[data-open='true'] nav > a:nth-child(5) { animation-delay: 0.21s; }
+  .m-drawer[data-open='true'] nav > a:nth-child(6) { animation-delay: 0.25s; }
+  .m-drawer[data-open='true'] nav > a:nth-child(7) { animation-delay: 0.29s; }
+  .m-drawer[data-open='true'] nav + div { animation-delay: 0.34s; }
+
+  /* Menu and close icons turn into each other instead of swapping. */
+  .m-icon-swap {
+    animation: m-icon-swap 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* An opened FAQ answer settles in from a soft blur. */
+  [data-open='true'] > * > .m-faq-a {
+    animation: rise-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.05s backwards;
+  }
+
+  /* Scroll-driven: step stages zoom into focus, list rows slide in as they enter. */
+  @supports (animation-timeline: view()) {
+    .m-zoom-view {
+      animation: m-zoom-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    .m-rise-view > * {
+      animation: m-row-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+/* Touch screens: a card catches the light where it is tapped. */
+@media (hover: none) {
+  .spot:active::before {
+    opacity: 1;
+    transition-duration: 0.12s;
+  }
+}
+
+@keyframes m-breathe {
+  0%,
+  100% {
+    box-shadow: 0 10px 30px -14px rgba(201, 179, 255, 0);
+  }
+  50% {
+    box-shadow: 0 10px 30px -10px rgba(201, 179, 255, 0.6);
+  }
+}
+@keyframes m-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes m-icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes m-zoom-in {
+  from {
+    opacity: 0.35;
+    transform: scale(0.9);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes m-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stage::before {
     animation: none;
@@ -310,6 +436,17 @@
   }
   .live-dot {
     animation: none;
+  }
+  .m-stagger > *,
+  .m-breathe,
+  .m-menu > *,
+  .m-drawer nav > a,
+  .m-drawer nav + div,
+  .m-icon-swap,
+  .m-faq-a,
+  .m-zoom-view,
+  .m-rise-view > * {
+    animation: none !important;
   }
   *,
   *::before,

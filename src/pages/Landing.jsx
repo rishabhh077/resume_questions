@@ -215,13 +215,13 @@ function Header({ onDemo }) {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {open ? <X key="x" className="m-icon-swap h-5 w-5" /> : <Menu key="menu" className="m-icon-swap h-5 w-5" />}
           </button>
         </div>
       </div>
       <div aria-hidden className="scroll-progress absolute inset-x-0 bottom-[-1px] h-px bg-lumen/70" />
       {open && (
-        <nav className="animate-focus border-t border-white/[0.07] px-5 py-3 md:hidden" aria-label="Page">
+        <nav className="m-menu animate-focus border-t border-white/[0.07] px-5 py-3 md:hidden" aria-label="Page">
           {SECTIONS.map(([id, label]) => (
             <button
               key={id}
@@ -283,19 +283,19 @@ function Hero({ onDemo }) {
 
       {/* The band: chips, the promise, the two actions. */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pb-6 sm:px-8 sm:pb-8">
-        <ul className="mb-4 flex max-w-[360px] flex-wrap gap-1.5 sm:mb-5 sm:grid sm:max-w-[340px] sm:grid-cols-2" aria-label="Question categories include">
+        <ul className="m-stagger mb-4 flex max-w-[360px] flex-wrap gap-1.5 sm:mb-5 sm:grid sm:max-w-[340px] sm:grid-cols-2" aria-label="Question categories include">
           {["Resume-based", "Technical", "Behavioral", "Mock interviews"].map((c) => (
             <li key={c} className="rounded-sm bg-black/35 px-2.5 py-1 text-center text-[12px] text-navy-800 ring-1 ring-inset ring-white/[0.12] sm:px-3 sm:py-1.5">
               {c}
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-4 border-t border-white/[0.14] pt-4 sm:gap-5 sm:pt-5 md:flex-row md:items-end md:justify-between">
+        <div className="m-stagger flex flex-col gap-4 border-t border-white/[0.14] pt-4 sm:gap-5 sm:pt-5 md:flex-row md:items-end md:justify-between" style={{ "--m-base": "0.5s" }}>
           <h1 className="caps max-w-[52ch] text-[13px] leading-[1.5] text-navy-900 sm:text-sm">
             Every interview question, traced back to a line on your resume. A sample answer for each, then a scored practice round.
           </h1>
           <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-row">
-            <Button to="/app/upload" size="lg" className="px-3 sm:px-6">
+            <Button to="/app/upload" size="lg" className="m-breathe px-3 sm:px-6">
               Review my resume <ArrowRight className="h-4 w-4" />
             </Button>
             <Button size="lg" variant="secondary" icon={Play} onClick={onDemo} className="px-3 sm:px-6">
@@ -399,7 +399,7 @@ function How() {
           <ol className="mt-12 space-y-14">
             {STEPS.map((s, i) => (
               <Reveal as="li" key={s.title}>
-                <div className="h-[260px]">
+                <div className="m-zoom-view h-[260px]">
                   <ParticleStage shape={s.shape} compact label={`${s.title}: ${s.body}`} />
                 </div>
                 <h3 className="caps font-display mt-4 flex items-baseline gap-4 text-4xl leading-none text-navy-900">
@@ -449,7 +449,7 @@ function Features() {
               </Reveal>
             ))}
           </ol>
-          <ul className="mt-8 divide-y divide-black/10 rounded-[2px] bg-white/75 px-5 text-ink">
+          <ul className="m-rise-view mt-8 divide-y divide-black/10 rounded-[2px] bg-white/75 px-5 text-ink">
             {MORE.map(([Icon, t, d]) => (
               <li key={t} className="flex items-start gap-3 py-4">
                 <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#3d434c]" strokeWidth={1.75} aria-hidden />
@@ -546,7 +546,7 @@ function Examples({ onDemo }) {
 function FaqItem({ q, a }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border-b border-white/[0.1]">
+    <div className="border-b border-white/[0.1]" data-open={open}>
       <button
         onClick={() => setOpen((o) => !o)}
         className="group flex w-full items-center justify-between gap-6 py-6 text-left"
@@ -560,7 +560,7 @@ function FaqItem({ q, a }) {
       </button>
       <div className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" style={{ gridTemplateRows: open ? "1fr" : "0fr" }}>
         <div className="overflow-hidden">
-          <p className="max-w-[68ch] pb-6 pr-10 leading-relaxed text-navy-600">{a}</p>
+          <p className="m-faq-a max-w-[68ch] pb-6 pr-10 leading-relaxed text-navy-600">{a}</p>
         </div>
       </div>
     </div>
